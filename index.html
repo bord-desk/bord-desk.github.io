@@ -1532,7 +1532,7 @@ function showLogin(msg){
  card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
  '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
- '<div class="ld-hint">Натисніть кнопку — Telegram відкриє <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід через Face ID.</div>'+
+ '<div class="ld-hint">Натисніть кнопку — на телефоні відкриється <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід через Face ID.</div>'+
  '<div class="ld-feats"><span>'+IC.lock+'Без паролів і кодів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
  document.getElementById('ldTg').onclick=tgLogin;
 
@@ -1542,8 +1542,8 @@ function tgLogin(){
  say('Створюю запит…',1);
  api({a:'nonce'}).then(function(r){
   if(!r.ok){say(r.err||'Помилка');return}
-  var url='https://t.me/'+CFG.BOT+'?start=L_'+r.nonce;window.open(url,'_blank','noopener');
-  say('Підтвердіть вхід у Telegram — кнопка «Так, це я». Чекаю…',1);
+  var url='https://t.me/'+CFG.BOT+'?startapp=c'+r.nonce;window.open(url,'_blank','noopener');
+  say('Підтвердіть вхід у Telegram на телефоні через Face ID. Чекаю…',1);
   var n=0;pollT=setInterval(function(){
    if(++n>72){clearInterval(pollT);pollT=null;say('Час вийшов. Спробуйте ще раз.');return}
    api({a:'poll',nonce:r.nonce}).then(function(p){if(p.ok&&p.token){clearInterval(pollT);pollT=null;got(p)}else if(p.err==='denied'){clearInterval(pollT);pollT=null;say('Вхід скасовано в Telegram.')}}).catch(function(){})
@@ -1604,7 +1604,7 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221730';
+var LOADER_V='12221736';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
@@ -1613,7 +1613,13 @@ function start2(){
  if(!CFG.API||!CFG.BOT){card('<p class="ld-sub">Не налаштовано config.js</p>');return}
  var tg=window.Telegram&&Telegram.WebApp;
  if(tg&&tg.initData){tg.ready();try{tg.expand()}catch(e){}
-  var conf=(location.search.match(/[?&]c=([A-Za-z0-9]+)/)||[])[1];
+  var sp=(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
+  var conf=(sp.charAt(0)==='c'?sp.slice(1):'')||(location.search.match(/[?&]c=([A-Za-z0-9]+)/)||[])[1];
+  if(conf){
+   card('<h1>Вхід на компʼютері</h1><p class="ld-sub">Хтось щойно натиснув «Увійти через Telegram» на сайті дашборда. Це ви?</p><p class="ld-hint" style="text-align:left;background:rgba(220,38,38,.07);border-radius:12px;padding:10px 12px">⚠️ Не підтверджуйте, якщо посилання вам хтось надіслав — так шахраї отримують доступ.</p><button class="ld-tg" id="ldYes" type="button">🔐 Так, це я — Face ID</button><button class="ld-tg" id="ldNo" type="button" style="background:#14171f;box-shadow:none">Ні, це не я</button>');
+   document.getElementById('ldYes').onclick=function(){wait('Перевірка Face ID…');faceLogin(tg,conf)};
+   document.getElementById('ldNo').onclick=function(){try{tg.close()}catch(e){}};
+   return}
   wait('Перевірка Face ID…');
   faceLogin(tg,conf);
   return}
