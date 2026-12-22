@@ -1604,7 +1604,7 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221736';
+var LOADER_V='12221744';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
@@ -1616,9 +1616,18 @@ function start2(){
   var sp=(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
   var conf=(sp.charAt(0)==='c'?sp.slice(1):'')||(location.search.match(/[?&]c=([A-Za-z0-9]+)/)||[])[1];
   if(conf){
-   card('<h1>Вхід на компʼютері</h1><p class="ld-sub">Хтось щойно натиснув «Увійти через Telegram» на сайті дашборда. Це ви?</p><p class="ld-hint" style="text-align:left;background:rgba(220,38,38,.07);border-radius:12px;padding:10px 12px">⚠️ Не підтверджуйте, якщо посилання вам хтось надіслав — так шахраї отримують доступ.</p><button class="ld-tg" id="ldYes" type="button">🔐 Так, це я — Face ID</button><button class="ld-tg" id="ldNo" type="button" style="background:#14171f;box-shadow:none">Ні, це не я</button>');
-   document.getElementById('ldYes').onclick=function(){wait('Перевірка Face ID…');faceLogin(tg,conf)};
-   document.getElementById('ldNo').onclick=function(){try{tg.close()}catch(e){}};
+   var bm=tg.BiometricManager;
+   var ask=function(){card('<h1>Вхід на компʼютері</h1><p class="ld-sub">Хтось щойно натиснув «Увійти через Telegram» на сайті дашборда. Це ви?</p><p class="ld-hint" style="text-align:left;background:rgba(220,38,38,.07);border-radius:12px;padding:10px 12px">⚠️ Не підтверджуйте, якщо посилання вам хтось надіслав — так шахраї отримують доступ.</p><button class="ld-tg" id="ldYes" type="button">🔐 Так, це я — Face ID</button><button class="ld-tg" id="ldNo" type="button" style="background:#14171f;box-shadow:none">Ні, це не я</button>');
+    document.getElementById('ldYes').onclick=function(){wait('Перевірка Face ID…');faceLogin(tg,conf)};
+    document.getElementById('ldNo').onclick=function(){try{tg.close()}catch(e){}}};
+   var push=function(){wait('Надсилаю запит на телефон…');
+    api({a:'push',initData:tg.initData,nonce:conf}).then(function(r){
+     if(!r.ok){stop(r.err==='send'?'':r.err);return}
+     card('<h1>📱 Підтвердіть на телефоні</h1><p class="ld-sub">Ми надіслали повідомлення в Telegram. Відкрийте його <b>на телефоні</b> й натисніть «🔐 Підтвердити Face ID».</p><p class="ld-hint">Після підтвердження сайт у браузері відкриється сам. Це вікно можна закрити.</p><button class="ld-tg" id="ldCl" type="button" style="background:#14171f;box-shadow:none">Закрити</button>');
+     document.getElementById('ldCl').onclick=function(){try{tg.close()}catch(e){}};
+    }).catch(function(){stop('')})};
+   if(!bm||!bm.init){push();return}
+   bm.init(function(){bm.isBiometricAvailable?ask():push()});
    return}
   wait('Перевірка Face ID…');
   faceLogin(tg,conf);
