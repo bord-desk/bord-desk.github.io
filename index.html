@@ -1565,9 +1565,23 @@ function load(){
   document.body.appendChild(s);
  }).catch(function(){showLogin('Немає звʼязку з сервером. Перевірте інтернет.')});
 }
-var FAIL={nobio:'На цьому пристрої немає Face ID або відбитка. Увімкніть біометрію в налаштуваннях телефона й відкрийте дашборд знову. На компʼютері — відкрийте сайт у браузері.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не підтверджено. Спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Натисніть «Увійти» на сайті ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
-function stop(code,extra){card('<h1>Вхід не виконано</h1><p class="ld-sub">'+esc(FAIL[code]||'Не вдалося увійти. Закрийте й відкрийте дашборд ще раз.')+(extra?'<br><br>'+esc(extra):'')+'</p>'+(code==='denied'||code==='nobio'?'<button class="ld-tg" id="ldSet" type="button">Відкрити налаштування</button>':'<button class="ld-tg" id="ldRe" type="button">Спробувати ще раз</button>'));
- var b=document.getElementById('ldSet');if(b)b.onclick=function(){try{Telegram.WebApp.BiometricManager.openSettings()}catch(e){}};
+var FAIL={nobio:'Telegram не має доступу до Face ID / відбитка на цьому телефоні. На компʼютері — відкрийте сайт дашборда в браузері.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не підтверджено. Спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Натисніть «Увійти» на сайті ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
+var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+var HOWTO={nobio:IOS?'Як увімкнути: Налаштування iPhone → Face ID і код-пароль → «Інші програми» → увімкніть Telegram. Потім поверніться й натисніть «Спробувати ще раз».':'Як увімкнути: Налаштування телефона → Безпека → Відбиток пальця (або Розпізнавання обличчя) — додайте відбиток. Потім поверніться й натисніть «Спробувати ще раз».',
+ denied:'Натисніть «Дозволити Face ID» нижче й увімкніть перемикач біометрії для цього бота.'};
+function stop(code,extra){
+ var bm=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.BiometricManager;
+ card('<h1>Вхід не виконано</h1><p class="ld-sub">'+esc(FAIL[code]||'Не вдалося увійти. Закрийте й відкрийте дашборд ще раз.')+(extra?'<br><br>'+esc(extra):'')+'</p>'+
+  (HOWTO[code]?'<p class="ld-hint" style="text-align:left;background:rgba(255,122,26,.08);border-radius:12px;padding:10px 12px">'+esc(HOWTO[code])+'</p>':'')+
+  (code==='denied'&&bm?'<button class="ld-tg" id="ldSet" type="button">🔐 Дозволити Face ID</button>':'')+
+  '<button class="ld-tg" id="ldRe" type="button" style="'+(code==='denied'?'background:#14171f;box-shadow:none':'')+'">Спробувати ще раз</button>');
+ var b=document.getElementById('ldSet');
+ if(b)b.onclick=function(){
+  try{
+   if(!bm.isAccessRequested){bm.requestAccess({reason:'Вхід у робочий дашборд Цитрус'},function(ok){if(ok)location.reload()});return}
+   bm.openSettings();
+  }catch(e){}
+ };
  var r=document.getElementById('ldRe');if(r)r.onclick=function(){location.reload()}}
 function bmReady(bm){return new Promise(function(res,rej){bm.init(function(){
  if(!bm.isBiometricAvailable){rej('nobio');return}
@@ -1590,7 +1604,7 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221709';
+var LOADER_V='12221723';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var q=location.search.replace(/[?&]v=[^&]*/,'').replace(/^&/,'?');var c=q?q+'&':'?';location.replace(location.pathname+c+'v='+j.v);return}
