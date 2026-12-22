@@ -12,12 +12,13 @@ const STORES=MY.map(([id,name,city,close])=>({id,name,city,close,tu:'Олег С
 const SEREDA="Середа Дмитро Володимирович";
 const KV=[["kvv", "Велика Васильківська 66-68", "Київ", 20], ["resp", "ТЦ Республіка", "Київ", 21], ["rayon", "ТРЦ РайON", "Київ", 21], ["khr", "Хрещатик 29", "Київ", 20], ["blok", "Блокбастер", "Київ", 21], ["hit", "ТЦ Хіт Молл", "Київ", 21], ["glob", "ТЦ Глобус", "Київ", 21], ["lub", "ТЦ Любава", "Черкаси", 21], ["tsum", "ЦУМ", "Чернігів", 21]],KVADDR={"kvv": "вул. Велика Васильківська, 66-68", "resp": "Кільцева дорога, 1 (ТЦ Республіка)", "rayon": "вул. Миколи Лаврухіна, 4 (ТРЦ РайON)", "khr": "вул. Хрещатик, 29", "blok": "пр-т Степана Бандери, 36 (Блокбастер)", "hit": "пр-т Берестейський, 134/1 (ТЦ Хіт Молл)", "glob": "м-н Незалежності, 1 (ТЦ Глобус)", "lub": "б-р Шевченка, 208/1 (ТЦ Любава)", "tsum": "пр-т Миру, 49 (ЦУМ)"};
 KV.forEach(([id,name,city,close])=>STORES.push({id,name,city,close,tu:SEREDA,region:'Центр',addr:KVADDR[id]}));
+((window.__P&&window.__P.stores)||[]).forEach(x=>{if(x&&x.id&&!STORES.some(y=>y.id===x.id))STORES.push({id:String(x.id),name:String(x.name||x.id),city:String(x.city||''),close:+x.close||21,tu:String(x.tu||'Без ТУ'),region:String(x.region||x.city||'')})});
 const SRD=(window.__P.srd||{}),REAL_DAY=18;
 const RSN=(window.__P.staff||{}),REAL_STAFF={};Object.entries(RSN).forEach(([sid,L])=>{if(L&&L.length)REAL_STAFF[sid]=L.map((n,i)=>({id:sid+'_'+(i+1),name:n,role:'Продавець-консультант'}))});
 Object.entries(SRD).forEach(([sid,r])=>{const dir=r.dir?[{id:sid+'_0',name:r.dir,role:'Директор'}]:[];
  if(REAL_STAFF[sid]){REAL_STAFF[sid]=dir.concat(REAL_STAFF[sid].filter(p=>p.name!==r.dir));return}
  const act=r.sellers.filter(x=>x.name!==r.dir&&['main','tech','acc','serv'].some(c=>(x.cat[c][0]||0)>0||(x.cat[c][1]||0)>0));
- REAL_STAFF[sid]=dir.concat(act.map((x,i)=>({id:sid+'_'+(i+1),name:x.name,role:'Продавець-консультант'})))});
+ if(!act.length)return; REAL_STAFF[sid]=dir.concat(act.map((x,i)=>({id:sid+'_'+(i+1),name:x.name,role:'Продавець-консультант'})))});
 const OTHER_TU=[['Регіон 3','ТУ регіону 3',12],['Регіон 4','ТУ регіону 4',11]];
 let n=STORES.length+1;for(const[r,tu,c]of OTHER_TU)for(let i=0;i<c;i++){STORES.push({id:'s'+n,name:'Магазин №'+n,city:r,close:20,tu,region:r});n++}
 const store=id=>STORES.find(s=>s.id===id);
@@ -27,6 +28,7 @@ function setTU(n){S.tu=n;MINE=STORES.filter(s=>s.tu===n)}
 
 const NAMES=['Анна Ковальчук','Дмитро Мельник','Юлія Савченко','Ігор Петренко','Марина Лисенко','Артем Бондар','Світлана Ткач','Максим Гончар','Олеся Кравець','Роман Шевчук'];
 const STAFF={};STORES.forEach((s,k)=>{const cnt=4+((k*7)%3);STAFF[s.id]=REAL_STAFF[s.id]||Array.from({length:cnt},(_,i)=>({id:s.id+'_'+i,name:NAMES[(k+i)%NAMES.length],role:i===0?'Директор':i===1?'Адміністратор':'Продавець-консультант'}))});
+Object.entries(SRD).forEach(([sid,r])=>{if(r.dir&&STAFF[sid]&&!REAL_STAFF[sid]&&STAFF[sid][0])STAFF[sid][0].name=r.dir});
 const NOSELL=['Касир','Комірник'];STORES.forEach((s,k)=>{const L=STAFF[s.id];if(REAL_STAFF[s.id])return;if(k%3!==1)L.push({id:s.id+'_k',name:NAMES[(k+7)%NAMES.length],role:'Касир'});if(k%2===0)L.push({id:s.id+'_s',name:NAMES[(k+9)%NAMES.length],role:'Комірник'})});
 
 /* ---- Задачник: по дням недели (Пн=0 … Вс=6) ---- */
