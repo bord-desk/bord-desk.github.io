@@ -1604,10 +1604,10 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221723';
+var LOADER_V='12221730';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  if(j&&j.v&&String(j.v)!==LOADER_V){var q=location.search.replace(/[?&]v=[^&]*/,'').replace(/^&/,'?');var c=q?q+'&':'?';location.replace(location.pathname+c+'v='+j.v);return}
+  if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
   CFG.V=LOADER_V;start2()}).catch(function(){start2()})}
 function start2(){
  if(!CFG.API||!CFG.BOT){card('<p class="ld-sub">Не налаштовано config.js</p>');return}
