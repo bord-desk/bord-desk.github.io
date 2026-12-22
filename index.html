@@ -1466,6 +1466,42 @@ body.login{background:#fefefe}
  .ld-card{background:rgba(255,255,255,.93)}
  .ld-copy{display:none}}
 </style>
+
+<style>
+/* v3: центр, крупний логотип, без переповнення */
+.ld-page{place-items:center;padding:clamp(12px,3vh,32px) 16px;min-height:100vh;min-height:100dvh}
+.ld-page:before{background:#fefefe url(login.jpg) right center/cover no-repeat}
+.ld-card{width:min(440px,100%);gap:clamp(8px,1.6vh,14px);padding:clamp(20px,3.6vh,36px) clamp(20px,3vw,34px) clamp(16px,2.6vh,26px);background:rgba(255,255,255,.86);max-height:calc(100dvh - 24px);overflow:auto}
+.ld-logo{display:none}
+.ld-mark{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px)}
+.ld-mark i{width:clamp(76px,12vh,112px);height:clamp(76px,12vh,112px);border-radius:28%;display:grid;place-items:center;background:linear-gradient(145deg,#ffa04a,#ff7a1a 55%,#e8600a);color:#fff;font:800 clamp(42px,7vh,64px)/1 var(--head,inherit);font-style:normal;box-shadow:0 16px 40px rgba(255,122,26,.45),inset 0 2px 2px rgba(255,255,255,.4)}
+.ld-mark b{font:900 clamp(30px,5vh,44px)/1 var(--head,inherit);letter-spacing:.08em;color:#ff7a1a;text-transform:uppercase}
+.ld-brand{display:none}
+.ld-card h1{font-size:clamp(19px,2.6vh,24px);font-weight:700;color:#14171f}
+.ld-sub{font-size:clamp(13px,1.7vh,14.5px)}
+.ld-tg{height:clamp(44px,6vh,52px);margin-top:2px}
+.ld-code input,.ld-code button{height:clamp(44px,6vh,50px)}
+.ld-msg:empty{display:none}
+.ld-feats{padding-top:clamp(10px,1.6vh,16px);margin-top:0}
+.ld-copy{display:none}
+@media(max-width:900px){.ld-page{place-items:center}.ld-page:before{background-position:68% 0;background-size:auto 40%}.ld-card{background:rgba(255,255,255,.94)}}
+</style>
+<style>
+/* v4: більший блок */
+.ld-card{width:min(540px,100%);gap:clamp(10px,1.9vh,18px);padding:clamp(24px,4.4vh,46px) clamp(22px,3.4vw,46px) clamp(20px,3.4vh,34px);border-radius:30px}
+.ld-mark i{width:clamp(84px,14vh,128px);height:clamp(84px,14vh,128px);font-size:clamp(48px,8vh,74px)}
+.ld-mark b{font-size:clamp(34px,6vh,52px)}
+.ld-card h1{font-size:clamp(21px,3.1vh,28px)}
+.ld-sub{font-size:clamp(14px,2vh,16.5px);max-width:400px}
+.ld-tg{height:clamp(50px,7.4vh,62px);font-size:clamp(15.5px,2.1vh,18px);border-radius:16px}
+.ld-tg svg{width:26px;height:26px}
+.ld-code input,.ld-code button{height:clamp(50px,7vh,58px);border-radius:16px}
+.ld-code input{font-size:clamp(22px,3vh,26px)}
+.ld-code button{font-size:16px;padding:0 26px}
+.ld-or{font-size:13px}
+.ld-hint{font-size:clamp(12.5px,1.8vh,14px)}
+.ld-feats span{font-size:clamp(12px,1.7vh,13.5px)}.ld-feats svg{width:17px;height:17px}
+</style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script>
@@ -1480,21 +1516,18 @@ function getTok(){try{var t=JSON.parse(localStorage.getItem(TK)||'null');if(t&&t
 function setTok(t,exp){try{localStorage.setItem(TK,JSON.stringify({token:t,exp:exp}))}catch(e){}}
 function clearTok(){try{localStorage.removeItem(TK)}catch(e){}}
 var IC={tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4 1.5 11.9c-1-.3-1.1-1 .2-1.5L20.5 3.2c.9-.3 1.6.2 1.4 1.4z"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'};
-function card(inner){app.innerHTML='<main class="ld-page"><div class="ld-card"><div class="ld-logo" aria-hidden="true">Ц</div><span class="ld-brand">Цитрус</span>'+inner+'</div><div class="ld-copy">Робочий дашборд · лише для співробітників</div></main>'}
+function card(inner){app.innerHTML='<main class="ld-page"><div class="ld-card"><div class="ld-mark" aria-label="Цитрус"><i aria-hidden="true">Ц</i><b>Цитрус</b></div>'+inner+'</div><div class="ld-copy">Робочий дашборд · лише для співробітників</div></main>'}
 function wait(t){card('<div class="ld-spin" aria-hidden="true"></div><p class="ld-sub">'+esc(t||'Завантаження…')+'</p>')}
 var pollT=null;
 function showLogin(msg){
  if(pollT){clearInterval(pollT);pollT=null}
  card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
  '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
- '<div class="ld-or">або код з бота</div>'+
- '<form class="ld-code" id="ldCodeF" autocomplete="off"><input id="ldCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" aria-label="Код із бота"><button type="submit">Увійти</button></form>'+
  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
- '<div class="ld-hint">Код: напишіть <b>@'+esc(CFG.BOT)+'</b> команду <b>/code</b></div>'+
- '<div class="ld-feats"><span>'+IC.lock+'Без паролів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
+ '<div class="ld-hint">Натисніть кнопку — Telegram відкриє <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід «Так, це я».</div>'+
+ '<div class="ld-feats"><span>'+IC.lock+'Без паролів і кодів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
  document.getElementById('ldTg').onclick=tgLogin;
- document.getElementById('ldCodeF').onsubmit=function(e){e.preventDefault();var c=document.getElementById('ldCode').value.replace(/\D/g,'');if(c.length!==6){say('Код — 6 цифр');return}
-  say('Перевіряю…',1);api({a:'code',code:c}).then(got).catch(function(){say('Немає звʼязку з сервером')})};
+
 }
 function say(t,ok){var m=document.getElementById('ldMsg');if(m){m.textContent=t;m.className='ld-msg'+(ok?' ok':'')}}
 function tgLogin(){
@@ -1509,7 +1542,7 @@ function tgLogin(){
   },2500);
  }).catch(function(){say('Немає звʼязку з сервером')});
 }
-function got(r){if(!r.ok){say(r.err||'Не вдалося увійти');var ci=document.getElementById('ldCode');if(ci){ci.value='';ci.focus()}return}setTok(r.token,r.exp);load()}
+function got(r){if(!r.ok){say(r.err||'Не вдалося увійти');return}setTok(r.token,r.exp);load()}
 function logout(){var t=getTok();clearTok();if(t)api({a:'logout',token:t}).catch(function(){});
  var tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){tg.close();return}location.reload()}
 function load(){
