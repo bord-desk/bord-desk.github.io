@@ -1520,9 +1520,9 @@ document.body.classList.add('login');
 try{if(localStorage.getItem('citrus-theme')==='light')document.documentElement.classList.add('light')}catch(e){}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function api(o){return fetch(CFG.API,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})}
-function getTok(){try{var t=JSON.parse(localStorage.getItem(TK)||'null');if(t&&t.exp>Date.now())return t.token}catch(e){}return null}
-function setTok(t,exp){try{localStorage.setItem(TK,JSON.stringify({token:t,exp:exp}))}catch(e){}}
-function clearTok(){try{localStorage.removeItem(TK)}catch(e){}}
+function getTok(){try{var t=JSON.parse(sessionStorage.getItem(TK)||'null');if(t&&t.exp>Date.now())return t.token}catch(e){}return null}
+function setTok(t,exp){try{sessionStorage.setItem(TK,JSON.stringify({token:t,exp:exp}))}catch(e){}}
+function clearTok(){try{sessionStorage.removeItem(TK)}catch(e){}}
 var IC={tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4 1.5 11.9c-1-.3-1.1-1 .2-1.5L20.5 3.2c.9-.3 1.6.2 1.4 1.4z"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'};
 function card(inner){app.innerHTML='<main class="ld-page"><div class="ld-card"><div class="ld-mark" aria-label="Цитрус"><i aria-hidden="true">Ц</i><b>Цитрус</b></div>'+inner+'</div><div class="ld-copy">Робочий дашборд · лише для співробітників</div></main>'}
 function wait(t){card('<div class="ld-spin" aria-hidden="true"></div><p class="ld-sub">'+esc(t||'Завантаження…')+'</p>')}
@@ -1532,7 +1532,7 @@ function showLogin(msg){
  card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
  '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
- '<div class="ld-hint">Натисніть кнопку — Telegram відкриє <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід «Так, це я».</div>'+
+ '<div class="ld-hint">Натисніть кнопку — Telegram відкриє <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід через Face ID.</div>'+
  '<div class="ld-feats"><span>'+IC.lock+'Без паролів і кодів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
  document.getElementById('ldTg').onclick=tgLogin;
 
@@ -1565,12 +1565,38 @@ function load(){
   document.body.appendChild(s);
  }).catch(function(){showLogin('Немає звʼязку з сервером. Перевірте інтернет.')});
 }
+var FAIL={nobio:'На цьому пристрої немає Face ID або відбитка. Увімкніть біометрію в налаштуваннях телефона й відкрийте дашборд знову. На компʼютері — відкрийте сайт у браузері.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не підтверджено. Спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Натисніть «Увійти» на сайті ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
+function stop(code,extra){card('<h1>Вхід не виконано</h1><p class="ld-sub">'+esc(FAIL[code]||'Не вдалося увійти. Закрийте й відкрийте дашборд ще раз.')+(extra?'<br><br>'+esc(extra):'')+'</p>'+(code==='denied'||code==='nobio'?'<button class="ld-tg" id="ldSet" type="button">Відкрити налаштування</button>':'<button class="ld-tg" id="ldRe" type="button">Спробувати ще раз</button>'));
+ var b=document.getElementById('ldSet');if(b)b.onclick=function(){try{Telegram.WebApp.BiometricManager.openSettings()}catch(e){}};
+ var r=document.getElementById('ldRe');if(r)r.onclick=function(){location.reload()}}
+function bmReady(bm){return new Promise(function(res,rej){bm.init(function(){
+ if(!bm.isBiometricAvailable){rej('nobio');return}
+ if(bm.isAccessGranted){res();return}
+ bm.requestAccess({reason:'Вхід у робочий дашборд Цитрус'},function(ok){ok?res():rej('denied')})})})}
+function bmAuth(bm){return new Promise(function(res,rej){
+ if(!bm.isBiometricTokenSaved){res('');return}
+ bm.authenticate({reason:'Підтвердіть, що це ви'},function(ok,token){ok&&token?res(token):rej('fail')})})}
+function bmSave(bm,secret){return new Promise(function(res,rej){bm.updateBiometricToken(secret,function(ok){ok?res():rej('fail')})})}
+function faceLogin(tg,conf){
+ var bm=tg.BiometricManager;if(!bm||!bm.init){stop('old');return}
+ var call=function(token){return api(conf?{a:'confirm',initData:tg.initData,bio:token,dev:bm.deviceId,nonce:conf}:{a:'tg',initData:tg.initData,bio:token,dev:bm.deviceId})};
+ var done=function(r){
+  if(conf){card('<h1>✅ Вхід підтверджено</h1><p class="ld-sub">Поверніться у браузер — дашборд відкриється автоматично.</p>');setTimeout(function(){try{tg.close()}catch(e){}},1800);return}
+  setTok(r.token,r.exp);load()};
+ bmReady(bm).then(function(){return bmAuth(bm)}).then(function(token){return call(token)}).then(function(r){
+  if(r.ok)return done(r);
+  if(r.err!=='enroll')return stop(r.err,r.err==='unknown'?'Ваш Telegram ID: '+(r.tid||'—')+' — передайте його своєму ТУ.':'');
+  wait('Підключаю Face ID до цього телефона…');
+  return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
+ }).catch(function(e){stop(typeof e==='string'?e:'')});
+}
 function start(){
  if(!CFG.API||!CFG.BOT){card('<p class="ld-sub">Не налаштовано config.js</p>');return}
  var tg=window.Telegram&&Telegram.WebApp;
  if(tg&&tg.initData){tg.ready();try{tg.expand()}catch(e){}
-  wait('Входжу через Telegram…');
-  api({a:'tg',initData:tg.initData}).then(function(r){if(r.ok){setTok(r.token,r.exp);load()}else card('<h1>Немає доступу</h1><p class="ld-sub">'+esc(r.err==='unknown'?'Вас немає у списку співробітників. Ваш Telegram ID: '+(r.tid||'—')+' — передайте його своєму ТУ.':'Не вдалося перевірити вхід. Закрийте й відкрийте дашборд ще раз.')+'</p>')}).catch(function(){card('<p class="ld-sub">Немає звʼязку з сервером.</p>')});
+  var conf=(location.search.match(/[?&]c=([A-Za-z0-9]+)/)||[])[1];
+  wait('Перевірка Face ID…');
+  faceLogin(tg,conf);
   return}
  load();
 }
