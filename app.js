@@ -13,7 +13,7 @@ const SEREDA="Середа Дмитро Володимирович";
 const KV=[["kvv", "Велика Васильківська 66-68", "Київ", 20], ["resp", "ТЦ Республіка", "Київ", 21], ["rayon", "ТРЦ РайON", "Київ", 21], ["khr", "Хрещатик 29", "Київ", 20], ["blok", "Блокбастер", "Київ", 21], ["hit", "ТЦ Хіт Молл", "Київ", 21], ["glob", "ТЦ Глобус", "Київ", 21], ["lub", "ТЦ Любава", "Черкаси", 21], ["tsum", "ЦУМ", "Чернігів", 21]],KVADDR={"kvv": "вул. Велика Васильківська, 66-68", "resp": "Кільцева дорога, 1 (ТЦ Республіка)", "rayon": "вул. Миколи Лаврухіна, 4 (ТРЦ РайON)", "khr": "вул. Хрещатик, 29", "blok": "пр-т Степана Бандери, 36 (Блокбастер)", "hit": "пр-т Берестейський, 134/1 (ТЦ Хіт Молл)", "glob": "м-н Незалежності, 1 (ТЦ Глобус)", "lub": "б-р Шевченка, 208/1 (ТЦ Любава)", "tsum": "пр-т Миру, 49 (ЦУМ)"};
 KV.forEach(([id,name,city,close])=>STORES.push({id,name,city,close,tu:SEREDA,region:'Центр',addr:KVADDR[id]}));
 ((window.__P&&window.__P.stores)||[]).forEach(x=>{if(x&&x.id&&!STORES.some(y=>y.id===x.id))STORES.push({id:String(x.id),name:String(x.name||x.id),city:String(x.city||''),close:+x.close||21,tu:String(x.tu||'Без ТУ'),region:String(x.region||x.city||'')})});
-const SRD=(window.__P.srd||{}),REAL_DAY=18;
+const SRD=(window.__P.srd||{}),REAL_DAY=(Object.values(SRD).map(x=>x&&x.day).find(Boolean))||18;
 const RSN=(window.__P.staff||{}),REAL_STAFF={};Object.entries(RSN).forEach(([sid,L])=>{if(L&&L.length)REAL_STAFF[sid]=L.map((n,i)=>({id:sid+'_'+(i+1),name:n,role:'Продавець-консультант'}))});
 Object.entries(SRD).forEach(([sid,r])=>{const dir=r.dir?[{id:sid+'_0',name:r.dir,role:'Директор'}]:[];
  if(REAL_STAFF[sid]){REAL_STAFF[sid]=dir.concat(REAL_STAFF[sid].filter(p=>p.name!==r.dir));return}
