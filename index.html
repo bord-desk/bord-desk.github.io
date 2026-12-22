@@ -1402,17 +1402,69 @@ button.rgn{min-width:28px;height:24px;font-size:13px}
 @media(max-width:860px){.fch-wrap>.fch-sw{max-width:calc(100% - 24px)}}
 </style>
 <style>
-.ld-card .ld-sub{color:#c9cdd6;font-size:14px;line-height:1.45;margin:0}
-.ld-card .btn{width:100%}
-.ld-card .ld-or{display:flex;align-items:center;gap:10px;width:100%;color:var(--muted);font-size:12px;margin:4px 0}
-.ld-card .ld-or:before,.ld-card .ld-or:after{content:"";flex:1;height:1px;background:var(--line2)}
+body.login{background:#0b0d12}
+.ld-page{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;overflow:hidden;isolation:isolate}
+.ld-page:before{content:"";position:absolute;inset:-20%;z-index:-2;background:
+ radial-gradient(42% 38% at 50% 0%,rgba(255,122,26,.28),transparent 70%),
+ radial-gradient(30% 30% at 85% 85%,rgba(255,160,74,.12),transparent 70%),
+ radial-gradient(28% 28% at 10% 80%,rgba(255,122,26,.08),transparent 70%),#0b0d12}
+.ld-page:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent)}
+.ld-card{width:min(420px,100%);display:grid;justify-items:center;text-align:center;gap:14px;padding:34px 30px 26px;border-radius:26px;background:linear-gradient(180deg,rgba(26,29,38,.82),rgba(16,18,24,.88));border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,122,26,.06),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ldin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes ldin{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.ld-logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#ffa04a,#ff7a1a 60%,#e8600a);color:#fff;font:800 32px/1 var(--head,inherit);box-shadow:0 12px 30px rgba(255,122,26,.45),inset 0 1px 1px rgba(255,255,255,.4)}
+.ld-brand{font-size:12px;font-weight:700;letter-spacing:.22em;color:#ffa04a;text-transform:uppercase;margin-top:2px}
+.ld-card h1{margin:0;font:800 30px/1.1 var(--head,inherit);color:#fff;letter-spacing:-.01em}
+.ld-sub{color:#aeb4c0;font-size:14.5px;line-height:1.5;margin:0;max-width:320px}
+.ld-tg{width:100%;height:52px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:700 15.5px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#2aabee,#229ed9);box-shadow:0 10px 26px rgba(34,158,217,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .2s;margin-top:6px}
+.ld-tg:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(34,158,217,.5)}
+.ld-tg:active{transform:scale(.98)}
+.ld-tg svg{width:22px;height:22px}
+.ld-or{display:flex;align-items:center;gap:12px;width:100%;color:#7d8494;font-size:12px;font-weight:600;margin:2px 0}
+.ld-or:before,.ld-or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
 .ld-code{display:flex;gap:8px;width:100%}
-.ld-code input{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.06);color:#fff;font:700 20px/1 var(--head);letter-spacing:.3em;text-align:center}
-.ld-msg{min-height:18px;font-size:13px;color:#ffb27a}
+.ld-code input{flex:1;min-width:0;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font:700 22px/1 var(--head,inherit);letter-spacing:.35em;text-align:center;padding-left:.35em;transition:border-color .2s,background .2s}
+.ld-code input::placeholder{color:#4b5160;letter-spacing:.35em}
+.ld-code input:focus{outline:0;border-color:#ff7a1a;background:rgba(255,122,26,.06);box-shadow:0 0 0 4px rgba(255,122,26,.15)}
+.ld-code button{height:50px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:700 14.5px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.ld-code button:hover{background:rgba(255,122,26,.14);border-color:rgba(255,160,74,.5)}
+.ld-msg{min-height:18px;font-size:13px;font-weight:600;color:#ffb27a}
 .ld-msg.ok{color:#7ee2a1}
-.ld-spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--or);animation:ldspin 0.9s linear infinite}
+.ld-hint{font-size:12.5px;color:#7d8494;line-height:1.5}
+.ld-hint b{color:#c9cdd6;font-weight:600}
+.ld-feats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07);width:100%}
+.ld-feats span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9aa1ae;font-weight:600}
+.ld-feats svg{width:15px;height:15px;color:#ffa04a}
+.ld-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#ff7a1a;animation:ldspin .9s linear infinite;margin:6px 0}
 @keyframes ldspin{to{transform:rotate(360deg)}}
-.ld-foot{font-size:11.5px;color:var(--muted);line-height:1.4}
+.ld-copy{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11.5px;color:#5c6270}
+@media(max-width:480px){.ld-card{padding:28px 20px 22px;border-radius:22px}.ld-card h1{font-size:26px}.ld-feats{gap:12px}}
+@media(prefers-reduced-motion:reduce){.ld-card{animation:none}}
+</style>
+<style>
+/* світла тема з фоном-картинкою */
+body.login{background:#fefefe}
+.ld-page{place-items:center start;padding:24px clamp(16px,8vw,140px)}
+.ld-page:before{inset:0;background:#fefefe url(login.jpg) right center/cover no-repeat}
+.ld-page:after{display:none}
+.ld-card{background:rgba(255,255,255,.78);border:1px solid rgba(20,24,35,.08);box-shadow:0 30px 70px rgba(20,24,35,.12),0 2px 6px rgba(20,24,35,.05);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.ld-brand{color:#e8600a}
+.ld-card h1{color:#14171f}
+.ld-sub{color:#5a6170}
+.ld-or{color:#8a909c}.ld-or:before,.ld-or:after{background:rgba(20,24,35,.1)}
+.ld-code input{background:#fff;border-color:rgba(20,24,35,.14);color:#14171f}
+.ld-code input::placeholder{color:#c3c7cf}
+.ld-code input:focus{background:#fff}
+.ld-code button{background:#14171f;border-color:#14171f;color:#fff}
+.ld-code button:hover{background:#ff7a1a;border-color:#ff7a1a}
+.ld-msg{color:#d4570a}.ld-msg.ok{color:#15803d}
+.ld-hint{color:#7a808c}.ld-hint b{color:#14171f}
+.ld-feats{border-top-color:rgba(20,24,35,.08)}.ld-feats span{color:#5a6170}.ld-feats svg{color:#ff7a1a}
+.ld-spin{border-color:rgba(20,24,35,.1);border-top-color:#ff7a1a}
+.ld-copy{color:#9aa0ab;left:clamp(16px,8vw,140px);right:auto;text-align:left}
+@media(max-width:900px){.ld-page{place-items:end center;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
+ .ld-page:before{background-position:68% 0;background-size:auto 46%;background-color:#fefefe}
+ .ld-card{background:rgba(255,255,255,.93)}
+ .ld-copy{display:none}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
@@ -1427,17 +1479,19 @@ function api(o){return fetch(CFG.API,{method:'POST',body:JSON.stringify(o),redir
 function getTok(){try{var t=JSON.parse(localStorage.getItem(TK)||'null');if(t&&t.exp>Date.now())return t.token}catch(e){}return null}
 function setTok(t,exp){try{localStorage.setItem(TK,JSON.stringify({token:t,exp:exp}))}catch(e){}}
 function clearTok(){try{localStorage.removeItem(TK)}catch(e){}}
-function card(inner){app.innerHTML='<div class="bgimg"></div><div class="auth"><div class="auth-card ld-card"><div class="auth-logo">Ц</div><span class="kick">ЦИТРУС · робочий дашборд</span>'+inner+'</div></div>'}
+var IC={tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4 1.5 11.9c-1-.3-1.1-1 .2-1.5L20.5 3.2c.9-.3 1.6.2 1.4 1.4z"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'};
+function card(inner){app.innerHTML='<main class="ld-page"><div class="ld-card"><div class="ld-logo" aria-hidden="true">Ц</div><span class="ld-brand">Цитрус</span>'+inner+'</div><div class="ld-copy">Робочий дашборд · лише для співробітників</div></main>'}
 function wait(t){card('<div class="ld-spin" aria-hidden="true"></div><p class="ld-sub">'+esc(t||'Завантаження…')+'</p>')}
 var pollT=null;
 function showLogin(msg){
  if(pollT){clearInterval(pollT);pollT=null}
- card('<h1>Вхід</h1><p class="ld-sub">Увійдіть через Telegram — без паролів. Доступ мають лише співробітники зі списку.</p>'+
- '<button class="btn pri" id="ldTg" type="button">Увійти через Telegram</button>'+
+ card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
+ '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
  '<div class="ld-or">або код з бота</div>'+
- '<form class="ld-code" id="ldCodeF" autocomplete="off"><input id="ldCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" aria-label="Код із бота"><button class="btn sec" type="submit">Увійти</button></form>'+
+ '<form class="ld-code" id="ldCodeF" autocomplete="off"><input id="ldCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" aria-label="Код із бота"><button type="submit">Увійти</button></form>'+
  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
- '<div class="ld-foot">Код: напишіть боту @'+esc(CFG.BOT)+' команду /code — він діє 5 хвилин.<br>На компʼютері сесія діє 12 годин.</div>');
+ '<div class="ld-hint">Код: напишіть <b>@'+esc(CFG.BOT)+'</b> команду <b>/code</b></div>'+
+ '<div class="ld-feats"><span>'+IC.lock+'Без паролів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
  document.getElementById('ldTg').onclick=tgLogin;
  document.getElementById('ldCodeF').onsubmit=function(e){e.preventDefault();var c=document.getElementById('ldCode').value.replace(/\D/g,'');if(c.length!==6){say('Код — 6 цифр');return}
   say('Перевіряю…',1);api({a:'code',code:c}).then(got).catch(function(){say('Немає звʼязку з сервером')})};
