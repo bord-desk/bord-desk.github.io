@@ -1583,7 +1583,8 @@ function stop(code,extra){
   }catch(e){}
  };
  var r=document.getElementById('ldRe');if(r)r.onclick=function(){location.reload()}}
-function bmReady(bm){return new Promise(function(res,rej){bm.init(function(){
+function bmInit(bm,cb){if(bm.isInited){cb();return}var done=false;var t=setTimeout(function(){if(!done){done=true;cb()}},4000);bm.init(function(){if(!done){done=true;clearTimeout(t);cb()}})}
+function bmReady(bm){return new Promise(function(res,rej){bmInit(bm,function(){
  if(!bm.isBiometricAvailable){rej('nobio');return}
  if(bm.isAccessGranted){res();return}
  bm.requestAccess({reason:'Вхід у робочий дашборд Цитрус'},function(ok){ok?res():rej('denied')})})})}
@@ -1604,7 +1605,7 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221744';
+var LOADER_V='12221750';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
@@ -1627,7 +1628,7 @@ function start2(){
      document.getElementById('ldCl').onclick=function(){try{tg.close()}catch(e){}};
     }).catch(function(){stop('')})};
    if(!bm||!bm.init){push();return}
-   bm.init(function(){bm.isBiometricAvailable?ask():push()});
+   bmInit(bm,function(){bm.isBiometricAvailable?ask():push()});
    return}
   wait('Перевірка Face ID…');
   faceLogin(tg,conf);
