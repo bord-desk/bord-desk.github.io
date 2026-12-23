@@ -2322,6 +2322,44 @@ body:not(.login) .note2{font:450 13.5px Inter;color:var(--muted)}
 .side{overflow-x:hidden}
 </style>
 <style>
+/* ===== Телефон: таблиці — справжні таблиці з горизонтальною прокруткою ===== */
+@media(max-width:700px){
+ .dt{display:table!important;width:100%;min-width:max-content;border-collapse:separate}
+ .dt thead{display:table-header-group!important}
+ .dt tbody{display:table-row-group!important}
+ .dt tbody tr{display:table-row!important;padding:0!important;grid-template-columns:none!important}
+ .dt tbody td,.dt thead th{display:table-cell!important;padding:8px 9px!important;font-size:13px;white-space:nowrap;vertical-align:middle}
+ .dt thead th{font-size:11px!important;padding:7px 9px!important}
+ .dt td.c,.dt th.c{text-align:center!important}
+ .dt td.ra,.dt th.ra{text-align:right!important}
+ .dt td.chev{display:table-cell!important;padding-left:2px!important}
+ .dt tbody td:nth-child(2){grid-column:auto!important}
+ .dt td b,.dt td small{white-space:nowrap}
+ .dt td small{display:block}
+ .dtc{border-spacing:0 4px!important}
+ .scroll,.rs-tw,.sc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ .crd,.panel,.vp,section{max-width:100%;min-width:0}
+ .main{overflow-x:hidden;min-width:0}
+ .dt .stc{white-space:nowrap}
+ .dt.nrv td,.dt.trt td:nth-child(3){white-space:normal;min-width:180px}
+}
+</style>
+<style>
+@media(max-width:700px){
+ .hc2{flex-wrap:wrap}
+ .hc2>.seg,.hc2>.vp-sw2,.hc2>.hbt{flex:1 1 100%;order:-1}
+ .hc2>.seg{display:flex}.hc2>.seg button{flex:1}
+ .hc2 .sdw{flex:1 1 0;min-width:0}
+ .hc2 .hdd{width:100%;min-width:0;overflow:hidden}
+ .hc2 .hdd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ntop{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .ntop .nh{grid-column:1/-1}
+ .ntop>*{min-width:0}
+ .skg>*,.ovtop>*,.kpis>*{min-width:0}
+}
+</style>
+<style>@media(max-width:700px){.lr{max-width:100%;min-width:0}.lr-t{min-width:0}.lr-t b,.lr-t small{overflow-wrap:anywhere}}</style>
+<style>
 body.login{margin:0;background:#f6f5f3}
 body.login.lgd{background:#131418}
 .lgn{--bg:#f6f5f3;--card:#fff;--line:rgba(20,24,35,.08);--tx:#15171c;--mu:#5f6573;--mu2:#8b909b;--sec:#f3f3f5;--qr:#fff;
@@ -3825,7 +3863,7 @@ function hello(tg){
  card('<h1>Вітаємо'+(nm?', '+esc(nm):'')+'!</h1><p class="lg-sub">Підтвердьте вхід до робочого<br>дашборда за допомогою Face ID.</p><button class="lg-btn" type="button" id="lgFace">'+IC.face+'Увійти через Face ID</button>');
  var b=document.getElementById('lgFace');
  b.onclick=function(){b.disabled=true;b.innerHTML='<span class="lg-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#17181c"></span>Перевірка Face ID…';faceLogin(tg,null)}}
-var LOADER_V='12231630';
+var LOADER_V='12231636';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
