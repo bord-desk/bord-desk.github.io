@@ -2256,196 +2256,1521 @@ body:not(.login) .note2{font:450 13.5px Inter;color:var(--muted)}
 .trl{color:var(--or2);font:600 13.5px Inter;text-decoration:none}
 .gnp{display:grid;gap:12px}.gnc{padding:14px 16px;border-radius:12px;background:var(--surf2);border:1px solid var(--line)}.gnc-h{display:flex;gap:12px;align-items:center}.gnc-h b{font:600 13.5px Inter;color:var(--or2)}.gnc h4{font:600 16px Inter;margin:10px 0 8px}.gnc small{font-size:13px;color:var(--muted)}
 @media(max-width:1000px){.trtop{grid-template-columns:1fr}.trh{grid-template-columns:1fr}.trh-art{display:none}.tru{grid-template-columns:56px 1fr;}.tru-t{grid-column:1/-1}}
+</style>
+<style>
+.fhx{display:flex;gap:18px;margin-top:8px;font-size:12.5px;color:#9aa1ae}.fhx b{color:#fff;font-weight:600}.fhx b.r{color:#ff8a78}.fhx b.g{color:#5fd28d}
 </style><style>
-body.login{background:#0b0d12}
-.ld-page{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;overflow:hidden;isolation:isolate}
-.ld-page:before{content:"";position:absolute;inset:-20%;z-index:-2;background:
- radial-gradient(42% 38% at 50% 0%,rgba(255,122,26,.28),transparent 70%),
- radial-gradient(30% 30% at 85% 85%,rgba(255,160,74,.12),transparent 70%),
- radial-gradient(28% 28% at 10% 80%,rgba(255,122,26,.08),transparent 70%),#0b0d12}
-.ld-page:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent);mask-image:radial-gradient(ellipse 60% 55% at 50% 40%,#000,transparent)}
-.ld-card{width:min(420px,100%);display:grid;justify-items:center;text-align:center;gap:14px;padding:34px 30px 26px;border-radius:26px;background:linear-gradient(180deg,rgba(26,29,38,.82),rgba(16,18,24,.88));border:1px solid rgba(255,255,255,.09);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,122,26,.06),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:ldin .5s cubic-bezier(.2,.8,.2,1)}
-@keyframes ldin{from{opacity:0;transform:translateY(14px) scale(.98)}}
-.ld-logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#ffa04a,#ff7a1a 60%,#e8600a);color:#fff;font:800 32px/1 var(--head,inherit);box-shadow:0 12px 30px rgba(255,122,26,.45),inset 0 1px 1px rgba(255,255,255,.4)}
-.ld-brand{font-size:12px;font-weight:700;letter-spacing:.22em;color:#ffa04a;text-transform:uppercase;margin-top:2px}
-.ld-card h1{margin:0;font:800 30px/1.1 var(--head,inherit);color:#fff;letter-spacing:-.01em}
-.ld-sub{color:#aeb4c0;font-size:14.5px;line-height:1.5;margin:0;max-width:320px}
-.ld-tg{width:100%;height:52px;border:0;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;font:700 15.5px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#2aabee,#229ed9);box-shadow:0 10px 26px rgba(34,158,217,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .2s;margin-top:6px}
-.ld-tg:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(34,158,217,.5)}
-.ld-tg:active{transform:scale(.98)}
-.ld-tg svg{width:22px;height:22px}
-.ld-or{display:flex;align-items:center;gap:12px;width:100%;color:#7d8494;font-size:12px;font-weight:600;margin:2px 0}
-.ld-or:before,.ld-or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.1)}
-.ld-code{display:flex;gap:8px;width:100%}
-.ld-code input{flex:1;min-width:0;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;font:700 22px/1 var(--head,inherit);letter-spacing:.35em;text-align:center;padding-left:.35em;transition:border-color .2s,background .2s}
-.ld-code input::placeholder{color:#4b5160;letter-spacing:.35em}
-.ld-code input:focus{outline:0;border-color:#ff7a1a;background:rgba(255,122,26,.06);box-shadow:0 0 0 4px rgba(255,122,26,.15)}
-.ld-code button{height:50px;padding:0 20px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:700 14.5px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,border-color .2s}
-.ld-code button:hover{background:rgba(255,122,26,.14);border-color:rgba(255,160,74,.5)}
-.ld-msg{min-height:18px;font-size:13px;font-weight:600;color:#ffb27a}
-.ld-msg.ok{color:#7ee2a1}
-.ld-hint{font-size:12.5px;color:#7d8494;line-height:1.5}
-.ld-hint b{color:#c9cdd6;font-weight:600}
-.ld-feats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:6px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07);width:100%}
-.ld-feats span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9aa1ae;font-weight:600}
-.ld-feats svg{width:15px;height:15px;color:#ffa04a}
-.ld-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.12);border-top-color:#ff7a1a;animation:ldspin .9s linear infinite;margin:6px 0}
-@keyframes ldspin{to{transform:rotate(360deg)}}
-.ld-copy{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:11.5px;color:#5c6270}
-@media(max-width:480px){.ld-card{padding:28px 20px 22px;border-radius:22px}.ld-card h1{font-size:26px}.ld-feats{gap:12px}}
-@media(prefers-reduced-motion:reduce){.ld-card{animation:none}}
-</style>
-<style>
-/* світла тема з фоном-картинкою */
-body.login{background:#fefefe}
-.ld-page{place-items:center start;padding:24px clamp(16px,8vw,140px)}
-.ld-page:before{inset:0;background:#fefefe url(login.jpg) right center/cover no-repeat}
-.ld-page:after{display:none}
-.ld-card{background:rgba(255,255,255,.78);border:1px solid rgba(20,24,35,.08);box-shadow:0 30px 70px rgba(20,24,35,.12),0 2px 6px rgba(20,24,35,.05);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
-.ld-brand{color:#e8600a}
-.ld-card h1{color:#14171f}
-.ld-sub{color:#5a6170}
-.ld-or{color:#8a909c}.ld-or:before,.ld-or:after{background:rgba(20,24,35,.1)}
-.ld-code input{background:#fff;border-color:rgba(20,24,35,.14);color:#14171f}
-.ld-code input::placeholder{color:#c3c7cf}
-.ld-code input:focus{background:#fff}
-.ld-code button{background:#14171f;border-color:#14171f;color:#fff}
-.ld-code button:hover{background:#ff7a1a;border-color:#ff7a1a}
-.ld-msg{color:#d4570a}.ld-msg.ok{color:#15803d}
-.ld-hint{color:#7a808c}.ld-hint b{color:#14171f}
-.ld-feats{border-top-color:rgba(20,24,35,.08)}.ld-feats span{color:#5a6170}.ld-feats svg{color:#ff7a1a}
-.ld-spin{border-color:rgba(20,24,35,.1);border-top-color:#ff7a1a}
-.ld-copy{color:#9aa0ab;left:clamp(16px,8vw,140px);right:auto;text-align:left}
-@media(max-width:900px){.ld-page{place-items:end center;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}
- .ld-page:before{background-position:68% 0;background-size:auto 46%;background-color:#fefefe}
- .ld-card{background:rgba(255,255,255,.93)}
- .ld-copy{display:none}}
-</style>
-
-<style>
-/* v3: центр, крупний логотип, без переповнення */
-.ld-page{place-items:center;padding:clamp(12px,3vh,32px) 16px;min-height:100vh;min-height:100dvh}
-.ld-page:before{background:#fefefe url(login.jpg) right center/cover no-repeat}
-.ld-card{width:min(440px,100%);gap:clamp(8px,1.6vh,14px);padding:clamp(20px,3.6vh,36px) clamp(20px,3vw,34px) clamp(16px,2.6vh,26px);background:rgba(255,255,255,.86);max-height:calc(100dvh - 24px);overflow:auto}
-.ld-logo{display:none}
-.ld-mark{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.2vh,12px)}
-.ld-mark i{width:clamp(76px,12vh,112px);height:clamp(76px,12vh,112px);border-radius:28%;display:grid;place-items:center;background:linear-gradient(145deg,#ffa04a,#ff7a1a 55%,#e8600a);color:#fff;font:800 clamp(42px,7vh,64px)/1 var(--head,inherit);font-style:normal;box-shadow:0 16px 40px rgba(255,122,26,.45),inset 0 2px 2px rgba(255,255,255,.4)}
-.ld-mark b{font:900 clamp(30px,5vh,44px)/1 var(--head,inherit);letter-spacing:.08em;color:#ff7a1a;text-transform:uppercase}
-.ld-brand{display:none}
-.ld-card h1{font-size:clamp(19px,2.6vh,24px);font-weight:700;color:#14171f}
-.ld-sub{font-size:clamp(13px,1.7vh,14.5px)}
-.ld-tg{height:clamp(44px,6vh,52px);margin-top:2px}
-.ld-code input,.ld-code button{height:clamp(44px,6vh,50px)}
-.ld-msg:empty{display:none}
-.ld-feats{padding-top:clamp(10px,1.6vh,16px);margin-top:0}
-.ld-copy{display:none}
-@media(max-width:900px){.ld-page{place-items:center}.ld-page:before{background-position:68% 0;background-size:auto 40%}.ld-card{background:rgba(255,255,255,.94)}}
-</style>
-<style>
-/* v4: більший блок */
-.ld-card{width:min(540px,100%);gap:clamp(10px,1.9vh,18px);padding:clamp(24px,4.4vh,46px) clamp(22px,3.4vw,46px) clamp(20px,3.4vh,34px);border-radius:30px}
-.ld-mark i{width:clamp(84px,14vh,128px);height:clamp(84px,14vh,128px);font-size:clamp(48px,8vh,74px)}
-.ld-mark b{font-size:clamp(34px,6vh,52px)}
-.ld-card h1{font-size:clamp(21px,3.1vh,28px)}
-.ld-sub{font-size:clamp(14px,2vh,16.5px);max-width:400px}
-.ld-tg{height:clamp(50px,7.4vh,62px);font-size:clamp(15.5px,2.1vh,18px);border-radius:16px}
-.ld-tg svg{width:26px;height:26px}
-.ld-code input,.ld-code button{height:clamp(50px,7vh,58px);border-radius:16px}
-.ld-code input{font-size:clamp(22px,3vh,26px)}
-.ld-code button{font-size:16px;padding:0 26px}
-.ld-or{font-size:13px}
-.ld-hint{font-size:clamp(12.5px,1.8vh,14px)}
-.ld-feats span{font-size:clamp(12px,1.7vh,13.5px)}.ld-feats svg{width:17px;height:17px}
-</style>
-<style>
-/* v6: фон на весь екран на телефоні */
-@media(max-width:900px){
- .ld-page:before{background:#fefefe url(login.jpg) 74% center/cover no-repeat}
- .ld-page:after{display:block;opacity:1;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.08) 45%,rgba(255,255,255,.45) 100%);-webkit-mask-image:none;mask-image:none}
- .ld-card{background:rgba(255,255,255,.82);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 24px 60px rgba(120,50,0,.18),0 2px 8px rgba(20,24,35,.06)}
+/* ===== Компактний режим (ПК) ===== */
+@media (min-width:901px){
+ .main{padding:20px 26px 32px!important;max-width:1640px}
+ .head2{margin-bottom:16px}
+ .skg,.ovtop,.kpis{gap:12px!important;margin-bottom:14px}
+ .sk{padding:14px 16px!important;gap:8px}
+ .sk-r b{font-size:24px}
+ .ovc{padding:14px 16px;gap:4px}
+ .ovh{padding:18px 20px}
+ .crd,.panel{margin-bottom:14px;border-radius:16px}
+ .crd-h{padding:14px 18px 10px!important;gap:10px}
+ .crd-h h2,.ph h2{font-size:18px}
+ .ic-w{width:32px;height:32px}
+ .sec-b{padding:0 18px 14px!important}
+ .dt thead th{padding:8px 12px;font-size:12px}
+ .dt tbody td{padding:8px 12px}
+ .dtc{border-spacing:0 4px}
+ .dt td small,.dt td>small{font-size:11.5px}
+ .vp{padding:16px 18px!important;border-radius:16px}
+ .vp-h{padding-bottom:10px;margin-bottom:4px}
+ .mcg{gap:12px;margin:14px 0}
+ .ldg{gap:12px}
+ .tscg{gap:10px}
+ .vgrid{gap:14px}
+ .lr{padding:10px 4px}
+ .emp2{padding:22px 16px}
+ .gn-empty{padding:14px}
+ .ft-note,.tw2-l,.sc-leg{font-size:12px}
+ .more{display:flex;justify-content:center;padding:4px 0 14px}
+ .vcal{margin-bottom:14px}
 }
+.sft td b{font-weight:600}
+</style>
+<style>
+.sft td small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.panel .sft,.panel>.mb .sft{margin:0}
+.panel .scroll:has(.sft){padding:0 14px}
+</style>
+<style>
+@media(max-width:700px){
+ .dt.tw2,.dt.sft{display:table;width:100%}
+ .dt.tw2 thead,.dt.sft thead{display:table-header-group}
+ .dt.tw2 tbody tr,.dt.sft tbody tr{display:table-row;padding:0}
+ .dt.tw2 tbody td,.dt.sft tbody td{display:table-cell;padding:7px 8px!important;border-bottom:1px solid var(--line)!important}
+ .dt.tw2 td.c,.dt.sft td.c{text-align:center}
+ .dt.tw2 td.chev,.dt.sft td.chev{display:table-cell}
+ .dt.tw2 thead th,.dt.sft thead th{padding:7px 8px;font-size:11px;white-space:normal}
+ .dt.tw2 td:first-child,.dt.tw2 th:first-child{position:sticky;left:0;z-index:1;background:var(--surf);min-width:120px}
+ .dt.sft td:first-child{min-width:130px}
+}
+</style>
+<style>@media(max-width:700px){.dt.sft td:nth-child(4),.dt.sft th:nth-child(4),.dt.sft td.chev,.dt.sft th:last-child{display:none}.dt.sft td:first-child{min-width:0}}</style>
+<style>
+body.login{margin:0;background:#f6f5f3}
+body.login.lgd{background:#131418}
+.lgn{--bg:#f6f5f3;--card:#fff;--line:rgba(20,24,35,.08);--tx:#15171c;--mu:#5f6573;--mu2:#8b909b;--sec:#f3f3f5;--qr:#fff;
+ position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:1fr minmax(380px,504px);grid-template-rows:auto 1fr;column-gap:clamp(24px,4vw,64px);padding:0 clamp(20px,3.6vw,52px) 0 clamp(20px,4.6vw,66px);box-sizing:border-box;overflow:hidden;isolation:isolate;color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg)}
+.lgn.dk{--bg:#131418;--card:#1b1d23;--line:rgba(255,255,255,.08);--tx:#f4f5f7;--mu:#b3b8c3;--mu2:#8a909c;--sec:#22252d;--qr:#fff}
+.lgn *{box-sizing:border-box}
+.lgn:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(38% 46% at 30% 56%,rgba(255,150,80,.16),transparent 70%),radial-gradient(60% 60% at 100% 0%,rgba(255,255,255,.7),transparent 70%),var(--bg)}
+.lgn.dk:before{background:radial-gradient(40% 50% at 30% 58%,rgba(255,120,40,.16),transparent 70%),radial-gradient(60% 70% at 25% 60%,rgba(80,45,20,.35),transparent 75%),var(--bg)}
+.lg-orb{position:absolute;z-index:-1;left:-14%;top:2%;width:78%;height:110%;pointer-events:none;color:rgba(232,120,60,.30)}
+.lgn.dk .lg-orb{color:rgba(255,150,90,.20)}
+.lg-h{grid-column:1/-1;display:flex;align-items:center;gap:14px;height:clamp(92px,14vh,130px)}
+.lg-logo{height:clamp(32px,4.4vh,40px);display:block}
+.lg-logo.w{display:none}.lgn.dk .lg-logo.o{display:none}.lgn.dk .lg-logo.w{display:block}
+.lg-sep{width:1px;height:28px;background:var(--line);margin:0 8px}
+.lg-h>b{font:600 17px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.lg-h .sp{flex:1}
+.lg-hb{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 6px;border:0;background:none;color:var(--tx);font:500 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:12px}
+.lg-hb:hover{color:#f26b1d}
+.lg-hb svg{width:19px;height:19px}
+.lg-th{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--tx);cursor:pointer;box-shadow:0 2px 8px rgba(20,24,35,.05)}
+.lg-th svg{width:19px;height:19px}
+.lg-art{position:relative;display:grid;place-items:center;align-self:center;margin-top:-4vh}
+.lg-art img{width:min(100%,640px,82vh);height:auto;filter:drop-shadow(0 40px 50px rgba(120,60,20,.18));animation:lgfl 7s ease-in-out infinite}
+.lgn.dk .lg-art img{filter:drop-shadow(0 40px 60px rgba(0,0,0,.5))}
+@keyframes lgfl{50%{transform:translateY(-10px) rotate(-.6deg)}}
+.lg-card{align-self:center;margin-top:-4vh;margin-bottom:5vh;margin-right:clamp(0px,4vw,58px);background:var(--card);border:1px solid var(--line);border-radius:30px;padding:clamp(28px,5vh,52px) clamp(28px,3.2vw,44px) clamp(22px,3.6vh,36px);display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 30px 80px rgba(60,40,20,.08),0 2px 6px rgba(20,24,35,.04);animation:lgin .45s cubic-bezier(.2,.8,.2,1)}
+.lgn.dk .lg-card{box-shadow:0 30px 80px rgba(0,0,0,.35)}
+@keyframes lgin{from{opacity:0;transform:translateY(12px)}}
+.lg-card h1{margin:0;font:700 clamp(26px,3.7vh,33px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.025em}
+.lg-sub{margin:12px 0 0;color:var(--mu);font-size:clamp(14.5px,2vh,16.5px);line-height:1.45;max-width:360px}
+.lg-sub.err{color:#e5533d}.lgn.dk .lg-sub.err{color:#ff8a78}
+.lg-qr{position:relative;width:clamp(190px,26vh,232px);aspect-ratio:1;margin:clamp(22px,3.6vh,34px) 0 clamp(14px,2.2vh,20px);padding:14px;border-radius:12px;background:var(--qr)}
+.lg-qr:before{content:"";position:absolute;inset:-6px;pointer-events:none;--o:#ff7a1a;background:linear-gradient(var(--o),var(--o)) 0 0/28px 3px,linear-gradient(var(--o),var(--o)) 0 0/3px 28px,linear-gradient(var(--o),var(--o)) 100% 0/28px 3px,linear-gradient(var(--o),var(--o)) 100% 0/3px 28px,linear-gradient(var(--o),var(--o)) 0 100%/28px 3px,linear-gradient(var(--o),var(--o)) 0 100%/3px 28px,linear-gradient(var(--o),var(--o)) 100% 100%/28px 3px,linear-gradient(var(--o),var(--o)) 100% 100%/3px 28px;background-repeat:no-repeat}
+.lg-qr svg.q{width:100%;height:100%;display:block}
+.lg-qr .c{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#ff7a1a;border:5px solid #fff;display:grid;place-items:center;color:#fff}
+.lg-qr .c svg{width:55%;height:55%;margin-left:-6%}
+.lg-qr .ld{position:absolute;inset:0;display:grid;place-items:center}
+.lg-qr.old svg.q,.lg-qr.old .c{opacity:.12;filter:blur(1.5px)}
+.lg-qr .ex{position:absolute;inset:0;display:grid;place-content:center;gap:10px;justify-items:center;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#15171c}
+.lg-link{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:var(--tx);font:500 15px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:6px 8px;border-radius:10px}
+.lg-link:hover{color:#f26b1d}.lg-link svg{width:17px;height:17px}
+.lg-or{display:flex;align-items:center;gap:20px;width:100%;color:var(--mu2);font-size:14px;margin:clamp(12px,2vh,18px) 0}
+.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-btn{width:100%;height:clamp(52px,7vh,58px);border-radius:14px;border:0;display:flex;align-items:center;justify-content:center;gap:12px;font:650 16.5px/1 Inter,system-ui,sans-serif;color:#17181c;background:linear-gradient(180deg,#ff9248,#ff7418);box-shadow:0 12px 24px rgba(255,116,24,.28),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.lg-btn:hover{transform:translateY(-1px);box-shadow:0 16px 30px rgba(255,116,24,.36)}
+.lg-btn:active{transform:scale(.985)}
+.lg-btn svg{width:22px;height:22px}
+.lg-btn.sec{background:var(--sec);color:var(--tx);box-shadow:none;border:1px solid var(--line)}
+.lg-btn[disabled]{opacity:.7;cursor:default;transform:none}
+.lg-btn+.lg-btn{margin-top:10px}
+.lg-foot{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mu2);font-size:14px;margin-top:clamp(22px,4.4vh,48px)}
+.lg-foot svg{width:15px;height:15px}
+.lg-help{display:none}
+.lg-msg{margin-top:12px;font-size:14px;font-weight:500;color:#e5533d;min-height:0}
+.lg-msg:empty{display:none}.lg-msg.ok{color:#16a34a}
+.lg-ph{position:relative;width:clamp(200px,27vh,236px);aspect-ratio:1;margin:clamp(20px,3.4vh,32px) 0 clamp(12px,2vh,18px);display:grid;place-items:center}
+.lg-ph:before,.lg-ph:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,122,26,.22)}
+.lg-ph:before{inset:0;background:radial-gradient(circle,rgba(255,122,26,.08),transparent 70%)}
+.lg-ph:after{inset:11%;border-color:rgba(255,122,26,.3);animation:lgpulse 2.4s ease-out infinite}
+@keyframes lgpulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.12);opacity:0}}
+.lg-ph svg{width:47%;height:auto;position:relative}
+.lg-st{display:inline-flex;align-items:center;gap:10px;font:500 15px/1 Inter,system-ui,sans-serif;color:var(--tx)}
+.lg-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,122,26,.22);border-top-color:#ff7a1a;animation:lgsp .9s linear infinite;display:inline-block}
+.lg-spin.big{width:38px;height:38px;border-width:3.5px;margin:26px 0 6px}
+@keyframes lgsp{to{transform:rotate(360deg)}}
+.lg-box{width:100%;text-align:left;margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(255,122,26,.08);color:var(--mu);font-size:14px;line-height:1.45}
+.lg-box.r{background:rgba(229,83,61,.08)}
+.lg-ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(22,163,74,.12);color:#16a34a;margin-bottom:18px}.lg-ok svg{width:30px;height:30px}
+.lg-card>.lg-btn:first-of-type{margin-top:clamp(22px,3.4vh,30px)}
+.lg-qr+.lg-link{margin-top:0}
+/* допомога */
+.lg-mod{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:lgfade .2s}
+@keyframes lgfade{from{opacity:0}}
+.lg-mod>div{width:min(440px,100%);background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:24px;padding:26px 24px 20px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.lg-mod h3{margin:0 0 14px;font:700 21px/1.2 Inter,system-ui,sans-serif}
+.lg-mod ol{margin:0;padding-left:20px;color:var(--mu);font-size:15px;line-height:1.55}.lg-mod ol li{margin:4px 0}
+.lg-mod p{color:var(--mu);font-size:14px;line-height:1.5;margin:14px 0 18px}
+/* телефон */
+@media(max-width:820px),(max-height:520px) and (max-width:1000px){
+ .lgn{display:flex;flex-direction:column;padding:0;min-height:100dvh}
+ .lg-orb{left:-60%;top:4%;width:220%;height:56%}
+ .lg-h{position:absolute;top:0;left:0;right:0;height:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 0;z-index:2}
+ .lg-h>b,.lg-sep,.lg-h .lg-hb{display:none}
+ .lg-logo{height:33px}
+ .lg-th{width:42px;height:42px}
+ .lg-art{flex:1;min-height:250px;margin:0;padding:70px 6px 6px}
+ .lg-art img{width:min(96%,460px,52dvh)}
+ .lg-card{margin:0!important;align-self:stretch;border-radius:30px 30px 0 0;border-width:1px 0 0;padding:30px 22px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(60,40,20,.06)}
+ .lg-card h1{font-size:clamp(25px,7.6vw,31px)}
+ .lg-sub{font-size:16px}
+ .lg-help{display:inline-flex;margin-top:18px}
+ .lg-foot{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);width:100%}
+}
+@media(max-width:820px) and (max-height:700px){.lg-art{min-height:200px;padding-top:62px}.lg-card{padding-top:24px}.lg-help{margin-top:12px}.lg-foot{margin-top:12px;padding-top:12px}}
+@media(prefers-reduced-motion:reduce){.lg-art img,.lg-card,.lg-ph:after{animation:none}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
 <script>
+var QRG=(function(){var M={},C={};function R(n){if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports);return m.exports}
+M["QRErrorCorrectLevel"]=function(module,exports){module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M["QRPolynomial"]=function(module,exports){var QRMath = R('QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M["QRMaskPattern"]=function(module,exports){module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M["QRMode"]=function(module,exports){module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M["QRUtil"]=function(module,exports){var QRMode = R('QRMode');
+var QRPolynomial = R('QRPolynomial');
+var QRMath = R('QRMath');
+var QRMaskPattern = R('QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M["QRMath"]=function(module,exports){var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M["QR8bitByte"]=function(module,exports){var QRMode = R('QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M["index"]=function(module,exports){//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = R('QR8bitByte');
+var QRUtil = R('QRUtil');
+var QRPolynomial = R('QRPolynomial');
+var QRRSBlock = R('QRRSBlock');
+var QRBitBuffer = R('QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+M["QRBitBuffer"]=function(module,exports){function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M["QRRSBlock"]=function(module,exports){var QRErrorCorrectLevel = R('QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+return function(t){var Q=R('index'),L=R('QRErrorCorrectLevel');var q=new Q(-1,L.H);q.addData(t);q.make();return q.modules}})();
 (function(){
 'use strict';
 var CFG=window.CFG||{},TK='citrus-session',app=document.getElementById('app');
 document.body.classList.add('login');
+var TGW=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+var DARK=(function(){try{var t=localStorage.getItem('citrus-theme');if(t)return t==='dark'}catch(e){}if(TGW&&TGW.colorScheme)return TGW.colorScheme==='dark';try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}})();
 try{if(localStorage.getItem('citrus-theme')==='light')document.documentElement.classList.add('light')}catch(e){}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function api(o){return fetch(CFG.API,{method:'POST',body:JSON.stringify(o),redirect:'follow'}).then(function(r){return r.json()})}
 function getTok(){try{var t=JSON.parse(sessionStorage.getItem(TK)||'null');if(t&&t.exp>Date.now())return t.token}catch(e){}return null}
 function setTok(t,exp){try{sessionStorage.setItem(TK,JSON.stringify({token:t,exp:exp}))}catch(e){}}
 function clearTok(){try{sessionStorage.removeItem(TK)}catch(e){}}
-var IC={tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4 1.5 11.9c-1-.3-1.1-1 .2-1.5L20.5 3.2c.9-.3 1.6.2 1.4 1.4z"/></svg>',lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',ph:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>'};
-function card(inner){app.innerHTML='<main class="ld-page"><div class="ld-card"><div class="ld-mark" aria-label="Цитрус"><i aria-hidden="true">Ц</i><b>Цитрус</b></div>'+inner+'</div><div class="ld-copy">Робочий дашборд · лише для співробітників</div></main>'}
-function wait(t){card('<div class="ld-spin" aria-hidden="true"></div><p class="ld-sub">'+esc(t||'Завантаження…')+'</p>')}
-var pollT=null;
+var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var IC={tg:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 13.4 1.5 11.9c-1-.3-1.1-1 .2-1.5L20.5 3.2c.9-.3 1.6.2 1.4 1.4z"/></svg>',
+ lock:S+'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ help:S+'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>',
+ moon:S+'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+ sun:S+'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ ref:S+'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>',
+ back:S+'<path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+ face:S+'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1M15 9v1M12 9v4h-1M9 16c1.7 1.2 4.3 1.2 6 0"/></svg>',
+ ok:S+'<path d="M20 6 9 17l-5-5"/></svg>',x:S+'<path d="M18 6 6 18M6 6l12 12"/></svg>'};
+var ORB='<svg class="lg-orb" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true"><g transform="rotate(-14 500 500)"><ellipse cx="500" cy="520" rx="560" ry="300" stroke-width="1.4"/><ellipse cx="500" cy="520" rx="470" ry="240" stroke-width="1.2" stroke-dasharray="3 7"/><ellipse cx="500" cy="520" rx="650" ry="360" stroke-width="1"/></g><circle cx="742" cy="186" r="7" fill="currentColor" stroke="none" opacity=".9"/><circle cx="742" cy="186" r="13" stroke-width="1.5"/><circle cx="222" cy="818" r="7" fill="currentColor" stroke="none" opacity=".9"/><circle cx="222" cy="818" r="13" stroke-width="1.5"/></svg>';
+var MOB=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var ROOT=null;
+function shell(){
+ if(ROOT&&document.body.contains(ROOT))return ROOT;
+ app.innerHTML='<main class="lgn'+(DARK?' dk':'')+'">'+ORB+'<header class="lg-h"><img class="lg-logo o" src="login-o.png" alt="Цитрус"><img class="lg-logo w" src="login-w.png" alt="Цитрус"><span class="lg-sep"></span><b>Робочий дашборд</b><span class="sp"></span><button class="lg-hb" type="button" data-help>'+IC.help+'Потрібна допомога?</button><span class="lg-sep"></span><button class="lg-th" type="button" id="lgTh" aria-label="Тема"></button></header><div class="lg-art"><img src="login-flight.webp" alt="" draggable="false"></div><section class="lg-card" id="lgCard"></section></main>';
+ ROOT=app.firstChild;
+ var th=document.getElementById('lgTh');
+ var paint=function(){ROOT.classList.toggle('dk',DARK);document.body.classList.toggle('lgd',DARK);th.innerHTML=DARK?IC.sun:IC.moon;th.setAttribute('aria-label',DARK?'Світла тема':'Темна тема')};
+ paint();
+ th.onclick=function(){DARK=!DARK;try{localStorage.setItem('citrus-theme',DARK?'dark':'light')}catch(e){}document.documentElement.classList.toggle('light',!DARK);paint()};
+ ROOT.addEventListener('click',function(e){if(e.target.closest('[data-help]'))help()});
+ return ROOT}
+function card(inner,help1){shell();var c=document.getElementById('lgCard');c.innerHTML=inner+(help1===false?'':'<button class="lg-link lg-help" type="button" data-help>'+IC.help+'Потрібна допомога?</button>')+'<div class="lg-foot">'+IC.lock+'Тільки для працівників Цитруса</div>';c.style.animation='none';void c.offsetWidth;c.style.animation=''}
+function help(){
+ var d=document.createElement('div');d.className='lg-mod';
+ d.innerHTML='<div role="dialog" aria-modal="true"><h3>Як увійти</h3><ol>'+(MOB||TGW?'<li>Натисніть «Відкрити в Telegram» — дашборд відкриється в боті <b>@'+esc(CFG.BOT)+'</b>.</li><li>Підтвердіть вхід через Face ID або відбиток.</li><li>Готово — дашборд відкриється сам.</li>':'<li>Відскануйте QR-код камерою телефона.</li><li>У Telegram натисніть «Так, це я» і підтвердіть Face ID.</li><li>Дашборд на компʼютері відкриється сам.</li>')+'</ol><p>Не виходить? Зверніться до свого ТУ — він перевірить, чи додано вас до дашборда.</p><button class="lg-btn" type="button">Зрозуміло</button></div>';
+ (ROOT||document.body).appendChild(d);
+ d.onclick=function(e){if(e.target===d||e.target.closest('.lg-btn'))d.remove()}}
+function wait(t){card('<span class="lg-spin big" aria-hidden="true"></span><p class="lg-sub">'+esc(t||'Завантаження…')+'</p>',false)}
+function say(t,ok){var m=document.getElementById('ldMsg');if(m){m.textContent=t;m.className='lg-msg'+(ok?' ok':'')}}
+/* --- вхід з компʼютера: QR --- */
+var pollT=null,NON=null,SCR='',QRX=false;
+function stopPoll(){if(pollT){clearInterval(pollT);pollT=null}}
+function link(n){return 'https://t.me/'+CFG.BOT+'?startapp=c'+n}
+function qrSvg(t){var m=QRG(t),n=m.length,p='';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(m[y][x])p+='M'+x+' '+y+'h1v1h-1z';
+ return '<svg class="q" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path fill="#15171c" d="'+p+'"/></svg><span class="c">'+IC.tg+'</span>'}
 function showLogin(msg){
- if(pollT){clearInterval(pollT);pollT=null}
- if(MOB){var link='https://t.me/'+CFG.BOT+'?startapp=m';
-  card('<h1>Робочий дашборд</h1><p class="ld-sub">На телефоні дашборд відкривається прямо в Telegram — вхід через Face ID.</p>'+
-  '<a class="ld-tg" id="ldOpen" href="'+link+'" style="text-decoration:none">'+IC.tg+'Відкрити в Telegram</a>'+
-  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
-  '<div class="ld-hint">Якщо Telegram не відкрився сам — натисніть кнопку вище.</div>');
-  if(!msg)setTimeout(function(){location.href=link},300);
+ stopPoll();
+ if(MOB){var l='https://t.me/'+CFG.BOT+'?startapp=m';
+  card('<h1>Робочий дашборд</h1><p class="lg-sub">Відкрийте дашборд у Telegram<br>і підтвердьте вхід через Face ID.</p><a class="lg-btn" id="ldOpen" href="'+l+'">'+IC.tg+'Відкрити в Telegram</a><div class="lg-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>');
+  if(!msg)setTimeout(function(){location.href=l},600);
   return}
- card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
- '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
- '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
- '<div class="ld-hint">Натисніть кнопку — на телефоні відкриється <b>@'+esc(CFG.BOT)+'</b>, підтвердіть вхід через Face ID.</div>'+
- '<div class="ld-feats"><span>'+IC.lock+'Без паролів і кодів</span><span>'+IC.eye+'Тільки ваші дані</span><span>'+IC.ph+'Телефон і ПК</span></div>');
- document.getElementById('ldTg').onclick=tgLogin;
-
-}
-function say(t,ok){var m=document.getElementById('ldMsg');if(m){m.textContent=t;m.className='ld-msg'+(ok?' ok':'')}}
-function tgLogin(){
- say('Створюю запит…',1);
- api({a:'nonce'}).then(function(r){
-  if(!r.ok){say(r.err||'Помилка');return}
-  var url='https://t.me/'+CFG.BOT+'?startapp=c'+r.nonce;window.open(url,'_blank','noopener');
-  say('Підтвердіть вхід у Telegram на телефоні через Face ID. Чекаю…',1);
-  var n=0;pollT=setInterval(function(){
-   if(++n>72){clearInterval(pollT);pollT=null;say('Час вийшов. Спробуйте ще раз.');return}
-   api({a:'poll',nonce:r.nonce}).then(function(p){if(p.ok&&p.token){clearInterval(pollT);pollT=null;got(p)}else if(p.err==='denied'){clearInterval(pollT);pollT=null;say('Вхід скасовано в Telegram.')}}).catch(function(){})
-  },2500);
- }).catch(function(){say('Немає звʼязку з сервером')});
-}
+ qrScreen(msg,true)}
+function qrScreen(msg,fresh){
+ SCR='qr';
+ card('<h1>Вхід через Telegram</h1><p class="lg-sub">Відскануйте QR-код камерою телефона<br>та підтвердьте вхід у Telegram.</p><div class="lg-qr" id="lgQr"><span class="ld"><span class="lg-spin"></span></span></div><button class="lg-link" type="button" id="lgRe">'+IC.ref+'Оновити QR-код</button><div class="lg-or">або</div><button class="lg-btn" type="button" id="ldTg">'+IC.tg+'Відкрити Telegram на ПК</button><div class="lg-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>',false);
+ document.getElementById('lgRe').onclick=function(){say('');newQr()};
+ document.getElementById('ldTg').onclick=openPc;
+ if(fresh||!NON||QRX)newQr();else drawQr()}
+function drawQr(){var b=document.getElementById('lgQr');if(!b||!NON)return;b.className='lg-qr';b.innerHTML=qrSvg(link(NON))}
+function newQr(){
+ stopPoll();NON=null;QRX=false;var b=document.getElementById('lgQr');if(b){b.className='lg-qr';b.innerHTML='<span class="ld"><span class="lg-spin"></span></span>'}
+ api({a:'nonce'}).then(function(r){if(!r.ok){say(r.err||'Помилка');return}NON=r.nonce;drawQr();startPoll()}).catch(function(){say('Немає звʼязку з сервером. Перевірте інтернет.')})}
+function expire(){stopPoll();QRX=true;if(SCR!=='qr')qrScreen('',false);var b=document.getElementById('lgQr');if(!b)return;b.className='lg-qr old';var e=document.createElement('div');e.className='ex';e.innerHTML='QR-код застарів<button class="lg-btn" type="button" style="height:40px;width:auto;padding:0 16px;font-size:14px">'+IC.ref+'Оновити</button>';e.querySelector('button').onclick=newQr;b.appendChild(e)}
+function startPoll(){
+ var n=0,my=NON;stopPoll();
+ pollT=setInterval(function(){
+  if(++n>110){expire();return}
+  api({a:'poll',nonce:my}).then(function(p){if(my!==NON)return;
+   if(p.ok&&p.token){stopPoll();got(p);return}
+   if(p.err==='asked'&&SCR==='qr')waitScreen();
+   else if(p.err==='denied'){stopPoll();qrScreen('Вхід скасовано в Telegram.',true)}
+   else if(p.err==='expired'||p.err==='blocked'){if(p.err==='blocked'){stopPoll();qrScreen('Доступ вимкнено. Зверніться до свого ТУ.',true)}else expire()}
+  }).catch(function(){})},2500)}
+function openPc(){if(!NON){newQr();return}window.open(link(NON),'_blank','noopener');waitScreen()}
+var PHONE='<svg viewBox="0 0 110 180" aria-hidden="true"><rect x="4" y="3" width="102" height="174" rx="22" fill="#1a1c21" stroke="#4a4e57" stroke-width="3"/><rect x="11" y="10" width="88" height="160" rx="16" fill="#24272e"/><rect x="40" y="18" width="30" height="7" rx="3.5" fill="#f4f5f7"/><rect x="38" y="160" width="34" height="3.5" rx="1.75" fill="#f4f5f7"/><g fill="none" stroke="#ff7a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M35 78v-8a6 6 0 0 1 6-6h8M61 64h8a6 6 0 0 1 6 6v8M75 102v8a6 6 0 0 1-6 6h-8M49 116h-8a6 6 0 0 1-6-6v-8"/><path d="M47 79v4M63 79v4M55 79v12h-3M47 102c4.5 3.5 11.5 3.5 16 0"/></g><circle cx="94" cy="150" r="21" fill="#ff7a1a" stroke="#1a1c21" stroke-width="4"/><path d="M104 141.5 100.6 157c-.2 1-.8 1.2-1.6.7l-4.5-3.3-2.2 2.1c-.3.3-.5.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2l-10.4 6.5-4.4-1.4c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.3 1.3z" fill="#fff"/></svg>';
+function waitScreen(){SCR='wait';
+ card('<h1>Підтвердьте вхід</h1><p class="lg-sub">Відкрийте запит у Telegram на телефоні<br>й підтвердьте вхід через Face ID.</p><div class="lg-ph">'+PHONE+'</div><div class="lg-st"><span class="lg-spin"></span>Очікуємо підтвердження</div><div class="lg-or">або</div><button class="lg-btn sec" type="button" id="lgBack">'+IC.back+'Повернутися до QR-коду</button><div class="lg-msg" id="ldMsg" role="status"></div>',false);
+ document.getElementById('lgBack').onclick=function(){qrScreen('',false)}}
+function tgLogin(){if(SCR!=='qr')qrScreen('',true);else newQr()}
 function got(r){if(!r.ok){say(r.err||'Не вдалося увійти');return}setTok(r.token,r.exp);load()}
 function logout(){var t=getTok();clearTok();if(t)api({a:'logout',token:t}).catch(function(){});
  var tg=window.Telegram&&Telegram.WebApp;if(tg&&tg.initData){tg.close();return}location.reload()}
 function load(){
  var t=getTok();if(!t){showLogin();return}
- wait('Завантажую ваші дані…');
+ stopPoll();wait('Завантажую ваші дані…');
  api({a:'data',token:t}).then(function(r){
   if(!r.ok){clearTok();showLogin(r.err==='expired'?'Сесія завершилась — увійдіть знову.':r.err==='blocked'?'Доступ вимкнено. Зверніться до свого ТУ.':'Увійдіть знову.');return}
   window.__P=r.p;window.__PROD=1;window.__LOGOUT=logout;window.__API=function(o){o.token=getTok();return api(o)};
   var s=document.createElement('script');s.src='app.js?v='+encodeURIComponent(CFG.V||'1');
-  s.onload=function(){document.body.classList.remove('login');window.__BOOT(r.p.me)};
+  s.onload=function(){document.body.classList.remove('login','lgd');ROOT=null;window.__BOOT(r.p.me)};
   s.onerror=function(){showLogin('Не вдалося завантажити дашборд')};
   document.body.appendChild(s);
  }).catch(function(){showLogin('Немає звʼязку з сервером. Перевірте інтернет.')});
 }
-var FAIL={nobio:'Telegram не має доступу до Face ID / відбитка на цьому телефоні. На компʼютері — відкрийте сайт дашборда в браузері.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не підтверджено. Спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Натисніть «Увійти» на сайті ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
+/* --- телефон у Telegram: Face ID --- */
+var FAIL={nobio:'Telegram не має доступу до Face ID / відбитка на цьому телефоні.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не розпізнав обличчя. Погляньте на екран і спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Оновіть QR-код на сайті й спробуйте ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
 var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-var MOB=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var HOWTO={nobio:IOS?'Як увімкнути: Налаштування iPhone → Face ID і код-пароль → «Інші програми» → увімкніть Telegram. Потім поверніться й натисніть «Спробувати ще раз».':'Як увімкнути: Налаштування телефона → Безпека → Відбиток пальця (або Розпізнавання обличчя) — додайте відбиток. Потім поверніться й натисніть «Спробувати ще раз».',
+var HOWTO={nobio:IOS?'Як увімкнути: Налаштування iPhone → Face ID і код-пароль → «Інші програми» → увімкніть Telegram. Потім поверніться й натисніть «Спробувати ще раз».':'Як увімкнути: Налаштування телефона → Безпека → Відбиток пальця (або Розпізнавання обличчя). Потім поверніться й натисніть «Спробувати ще раз».',
  denied:'Натисніть «Дозволити Face ID» нижче й увімкніть перемикач біометрії для цього бота.'};
 function stop(code,extra){
- var bm=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.BiometricManager;
- card('<h1>Вхід не виконано</h1><p class="ld-sub">'+esc(FAIL[code]||'Не вдалося увійти. Закрийте й відкрийте дашборд ще раз.')+(extra?'<br><br>'+esc(extra):'')+'</p>'+
-  (HOWTO[code]?'<p class="ld-hint" style="text-align:left;background:rgba(255,122,26,.08);border-radius:12px;padding:10px 12px">'+esc(HOWTO[code])+'</p>':'')+
-  (code==='denied'&&bm?'<button class="ld-tg" id="ldSet" type="button">🔐 Дозволити Face ID</button>':'')+
-  '<button class="ld-tg" id="ldRe" type="button" style="'+(code==='denied'?'background:#14171f;box-shadow:none':'')+'">Спробувати ще раз</button>');
+ var bm=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.BiometricManager,acc=code==='unknown'||code==='blocked'||code==='nostores';
+ card('<h1>'+(acc?'Немає доступу':'Вхід не підтверджено')+'</h1><p class="lg-sub err">'+esc(FAIL[code]||'Не вдалося увійти. Закрийте й відкрийте дашборд ще раз.')+(extra?'<br>'+esc(extra):'')+'</p>'+
+  (HOWTO[code]?'<div class="lg-box">'+esc(HOWTO[code])+'</div>':'')+
+  (code==='denied'&&bm?'<button class="lg-btn" id="ldSet" type="button">'+IC.face+'Дозволити Face ID</button>':'')+
+  '<button class="lg-btn'+(code==='denied'&&bm?' sec':'')+'" id="ldRe" type="button">'+IC.ref+'Спробувати ще раз</button>');
  var b=document.getElementById('ldSet');
- if(b)b.onclick=function(){
-  try{
-   if(!bm.isAccessRequested){bm.requestAccess({reason:'Вхід у робочий дашборд Цитрус'},function(ok){if(ok)location.reload()});return}
-   bm.openSettings();
-  }catch(e){}
- };
- var r=document.getElementById('ldRe');if(r)r.onclick=function(){location.reload()}}
+ if(b)b.onclick=function(){try{if(!bm.isAccessRequested){bm.requestAccess({reason:'Вхід у робочий дашборд Цитрус'},function(ok){if(ok)location.reload()});return}bm.openSettings()}catch(e){}};
+ document.getElementById('ldRe').onclick=function(){location.reload()}}
 function bmInit(bm,cb){if(bm.isInited){cb();return}var done=false;var t=setTimeout(function(){if(!done){done=true;cb()}},4000);bm.init(function(){if(!done){done=true;clearTimeout(t);cb()}})}
 function bmReady(bm){return new Promise(function(res,rej){bmInit(bm,function(){
  if(!bm.isBiometricAvailable){rej('nobio');return}
@@ -2455,46 +3780,59 @@ function bmAuth(bm){return new Promise(function(res,rej){
  if(!bm.isBiometricTokenSaved){res('');return}
  bm.authenticate({reason:'Підтвердіть, що це ви'},function(ok,token){ok&&token?res(token):rej('fail')})})}
 function bmSave(bm,secret){return new Promise(function(res,rej){bm.updateBiometricToken(secret,function(ok){ok?res():rej('fail')})})}
+var BUSY=false;
 function faceLogin(tg,conf){
- var bm=tg.BiometricManager;if(!bm||!bm.init){stop('old');return}
+ if(BUSY)return;BUSY=true;
+ var bm=tg.BiometricManager;if(!bm||!bm.init){BUSY=false;stop('old');return}
  var call=function(token){return api(conf?{a:'confirm',initData:tg.initData,bio:token,dev:bm.deviceId,nonce:conf}:{a:'tg',initData:tg.initData,bio:token,dev:bm.deviceId})};
- var done=function(r){
-  if(conf){card('<h1>✅ Вхід підтверджено</h1><p class="ld-sub">Поверніться у браузер — дашборд відкриється автоматично.</p>');setTimeout(function(){try{tg.close()}catch(e){}},1800);return}
+ var done=function(r){BUSY=false;
+  if(conf){card('<div class="lg-ok">'+IC.ok+'</div><h1>Вхід підтверджено</h1><p class="lg-sub">Поверніться до компʼютера — дашборд відкриється автоматично.</p>');setTimeout(function(){try{tg.close()}catch(e){}},1800);return}
   setTok(r.token,r.exp);load()};
  bmReady(bm).then(function(){return bmAuth(bm)}).then(function(token){return call(token)}).then(function(r){
   if(r.ok)return done(r);
-  if(r.err!=='enroll')return stop(r.err,r.err==='unknown'?'Ваш Telegram ID: '+(r.tid||'—')+' — передайте його своєму ТУ.':'');
+  if(r.err!=='enroll'){BUSY=false;return stop(r.err,r.err==='unknown'?'Ваш Telegram ID: '+(r.tid||'—')+' — передайте його своєму ТУ.':'')}
   wait('Підключаю Face ID до цього телефона…');
-  return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
- }).catch(function(e){stop(typeof e==='string'?e:'')});
+  return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){BUSY=false;r2.ok?done(r2):stop(r2.err)});
+ }).catch(function(e){BUSY=false;stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12231544';
+function voc(n){n=String(n||'').trim().split(/\s+/)[0];if(!/^[А-ЯҐЄІЇа-яґєії'ʼ’-]+$/.test(n))return n;var l=n.toLowerCase();
+ var M={'олег':'Олеже','ігор':'Ігорю','андрій':'Андрію','сергій':'Сергію','юрій':'Юрію','дмитро':'Дмитре','петро':'Петре','микита':'Микито','ілля':'Ілле','олексій':'Олексію','віталій':'Віталію','валерій':'Валерію','анатолій':'Анатолію','григорій':'Григорію','максим':'Максиме','денис':'Денисе'};
+ if(M[l])return M[l];
+ if(/ій$/.test(l))return n.slice(0,-2)+'ію';if(/ія$/.test(l))return n.slice(0,-1)+'є';if(/[ая]$/.test(l))return n.slice(0,-1)+(/я$/.test(l)?'ю':'о');
+ if(/[гкх]$/.test(l))return n.slice(0,-1)+{'г':'же','к':'че','х':'ше'}[l.slice(-1)];if(/[бвджзлмнпрстфцчшщ]$/.test(l))return n+'е';return n}
+function hello(tg){
+ var u=tg.initDataUnsafe&&tg.initDataUnsafe.user,nm=u&&u.first_name?voc(u.first_name):'';
+ card('<h1>Вітаємо'+(nm?', '+esc(nm):'')+'!</h1><p class="lg-sub">Підтвердьте вхід до робочого<br>дашборда за допомогою Face ID.</p><button class="lg-btn" type="button" id="lgFace">'+IC.face+'Увійти через Face ID</button>');
+ var b=document.getElementById('lgFace');
+ b.onclick=function(){b.disabled=true;b.innerHTML='<span class="lg-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#17181c"></span>Перевірка Face ID…';faceLogin(tg,null)}}
+var LOADER_V='12231615';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
   CFG.V=LOADER_V;start2()}).catch(function(){start2()})}
 function start2(){
- if(!CFG.API||!CFG.BOT){card('<p class="ld-sub">Не налаштовано config.js</p>');return}
+ if(!CFG.API||!CFG.BOT){card('<p class="lg-sub">Не налаштовано config.js</p>');return}
  var tg=window.Telegram&&Telegram.WebApp;
  if(tg&&tg.initData){tg.ready();try{tg.expand()}catch(e){}
+  try{tg.setHeaderColor(DARK?'#131418':'#f6f5f3');tg.setBackgroundColor(DARK?'#131418':'#f6f5f3')}catch(e){}
   var sp=(tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||'';
   var conf=(sp.charAt(0)==='c'?sp.slice(1):'')||(location.search.match(/[?&]c=([A-Za-z0-9]+)/)||[])[1];
   if(conf){
    var bm=tg.BiometricManager;
-   var ask=function(){card('<h1>Вхід на компʼютері</h1><p class="ld-sub">Хтось щойно натиснув «Увійти через Telegram» на сайті дашборда. Це ви?</p><p class="ld-hint" style="text-align:left;background:rgba(220,38,38,.07);border-radius:12px;padding:10px 12px">⚠️ Не підтверджуйте, якщо посилання вам хтось надіслав — так шахраї отримують доступ.</p><button class="ld-tg" id="ldYes" type="button">🔐 Так, це я — Face ID</button><button class="ld-tg" id="ldNo" type="button" style="background:#14171f;box-shadow:none">Ні, це не я</button>');
+   var ask=function(){card('<h1>Вхід на компʼютері</h1><p class="lg-sub">Хтось щойно відкрив вхід у робочий дашборд на компʼютері. Це ви?</p><div class="lg-box r">⚠️ Не підтверджуйте, якщо посилання або QR-код вам хтось надіслав — так шахраї отримують доступ.</div><button class="lg-btn" id="ldYes" type="button">'+IC.face+'Так, це я — Face ID</button><button class="lg-btn sec" id="ldNo" type="button">'+IC.x+'Ні, це не я</button>');
     document.getElementById('ldYes').onclick=function(){wait('Перевірка Face ID…');faceLogin(tg,conf)};
     document.getElementById('ldNo').onclick=function(){try{tg.close()}catch(e){}}};
    var push=function(){wait('Надсилаю запит на телефон…');
     api({a:'push',initData:tg.initData,nonce:conf}).then(function(r){
      if(!r.ok){stop(r.err==='send'?'':r.err);return}
-     card('<h1>📱 Підтвердіть на телефоні</h1><p class="ld-sub">Ми надіслали повідомлення в Telegram. Відкрийте його <b>на телефоні</b> й натисніть «🔐 Підтвердити Face ID».</p><p class="ld-hint">Після підтвердження сайт у браузері відкриється сам. Це вікно можна закрити.</p><button class="ld-tg" id="ldCl" type="button" style="background:#14171f;box-shadow:none">Закрити</button>');
+     card('<div class="lg-ph" style="margin-top:0">'+PHONE+'</div><h1>Підтвердіть на телефоні</h1><p class="lg-sub">Ми надіслали повідомлення в Telegram. Відкрийте його <b>на телефоні</b> й натисніть «Підтвердити Face ID».</p><button class="lg-btn sec" id="ldCl" type="button">Закрити</button>');
      document.getElementById('ldCl').onclick=function(){try{tg.close()}catch(e){}};
     }).catch(function(){stop('')})};
    if(!bm||!bm.init){push();return}
    bmInit(bm,function(){bm.isBiometricAvailable?ask():push()});
    return}
-  wait('Перевірка Face ID…');
-  faceLogin(tg,conf);
+  if(getTok()){load();return}
+  hello(tg);setTimeout(function(){var b=document.getElementById('lgFace');if(b&&!BUSY)b.click()},500);
   return}
  load();
 }
