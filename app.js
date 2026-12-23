@@ -1,8 +1,75 @@
+(function(){
+// Розбір двох вкладок графіка навчань: "Онлайн навчання 2026" і "ТЕСТУВАННЯ"
+const UAM=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
+const pad=n=>String(n).padStart(2,'0');
+const splitL=v=>{v=String(v??'');const i=v.indexOf('\u0001');return i<0?[v.trim(),'']:[v.slice(0,i).trim(),v.slice(i+1).trim()]};
+const txt=v=>splitL(v)[0];
+const urlOf=v=>{const [t,l]=splitL(v);if(l)return l;const m=t.match(/https?:\/\/\S+/);return m?m[0]:''};
+const clean=v=>txt(v).replace(/\s+/g,' ').replace(/"([^"]*)"/g,'«$1»').replace(/"/g,'').trim();
+function monthIdx(s){s=String(s||'').toLowerCase();return UAM.findIndex(m=>s.startsWith(m))}
+function mkYear(){let ly=null,lm=null;return (d,mo,y,hintM)=>{
+  if(y){y=+y;if(y<100)y+=2000}
+  else{y=ly??new Date().getFullYear();if(lm!=null&&mo<lm-6)y++;if(lm!=null&&mo>lm+6)y--}
+  ly=y;lm=mo;return y+'-'+pad(mo+1)+'-'+pad(d)}}
+function pDate(s,yr){s=txt(s);let m=s.match(/^(\d{1,2})(?:-\d{1,2})?[./](\d{1,2})(?:[./](\d{2,4}))?/);if(!m)return '';
+  const d=+m[1],mo=+m[2]-1;if(mo<0||mo>11||d<1||d>31)return '';return yr(d,mo,m[3])}
+// Період: "15 - 30.11", "15-30.11", "15.11 - 30.11", "28.11 - 05.12.2026"
+function pRange(s,yr){const t=txt(s).replace(/^(з|с|від|от)\s+/i,'').replace(/\s+(по|до)\s+/i,' - ');
+  const k=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s*[-–—]\s*(\d{1,2})(?![./\d])/);
+  if(k){const mo=+k[2]-1,d1=+k[1],d2=+k[4];if(mo<0||mo>11||d1<1||d2<1||d1>31||d2>31)return {s:'',e:''};const e=yr(d2,mo,k[3]);const s0=e.slice(0,8)+pad(d1);return s0<=e?{s:s0,e}:{s:e,e:s0}}
+  const m=t.match(/^(\d{1,2})(?:[./](\d{1,2})(?:[./](\d{2,4}))?)?\s*[-–—]\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/);
+  if(!m){const d=pDate(t,yr);return {s:d,e:d}}
+  const d1=+m[1],d2=+m[4],m2=+m[5]-1,m1=m[2]?+m[2]-1:m2;if(m2<0||m2>11||m1<0||m1>11||d1<1||d1>31||d2<1||d2>31)return {s:'',e:''};
+  const e=yr(d2,m2,m[6]);let y=+e.slice(0,4);if(m[3]){y=+m[3];if(y<100)y+=2000}else if(m1>m2)y--;
+  const s0=y+'-'+pad(m1+1)+'-'+pad(d1);return s0<=e?{s:s0,e}:{s:e,e:s0}}
+function pTime(s){s=txt(s);const a=[...s.matchAll(/(\d{1,2})[:.](\d{2})/g)];return [a[0]?pad(a[0][1])+':'+a[0][2]:'',a[1]?pad(a[1][1])+':'+a[1][2]:'']}
+function findHdr(rows,need){return rows.findIndex(r=>need.every(re=>r.some(c=>re.test(txt(c).toLowerCase()))))}
+function colMap(h,spec){const m={};h.forEach((c,i)=>{c=txt(c).toLowerCase().replace(/\s+/g,' ');for(const [k,re] of spec)if(!(k in m)&&re.test(c)){m[k]=i;break}});return m}
+function kindOf(t){t=t.toLowerCase();if(/атестац/.test(t))return 'Атестація';if(/радіошоу|радиошоу/.test(t))return 'Радіошоу';if(/вебінар|вебинар/.test(t))return 'Вебінар';if(/тест/.test(t))return 'Тест';if(/тренінг|тренинг/.test(t))return 'Тренінг';return 'Вебінар'}
+function impOf(s){s=txt(s).toLowerCase();if(!s)return 0;const kpi=/[кk][рp][іi1]/i.test(s);if(/не\s*в+пли/.test(s))return 1;if(/директор/.test(s)&&kpi)return 4;if(kpi)return 3;if(/впли/.test(s))return 2;return 0}
+function parseTrainings(rows){
+  const hi=findHdr(rows,[/^дата$/,/^тема/]);if(hi<0)throw new Error('Не знайшов заголовки «Дата» і «Тема» у вкладці тренінгів');
+  const m=colMap(rows[hi],[['month',/місяць/],['date',/^дата$/],['imp',/важлив/],['title',/^тема/],['type',/^тип$/],['aud',/для кого/],['reg',/регіон/],['time',/^час/],['org',/(кто|хто) проводит/],['trainer',/тренер/],['link',/підключен/],['reg2',/реєстрац|посилання \//],['note',/примітк/]]);
+  const yr=mkYear(),out=[];
+  for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]??'':'';
+    const title=clean(g('title'));const rg=pRange(g('date'),yr),date=rg.s;if(!date||!title)continue;
+    if(/^(одеса|запоріжжя|львів|київ|дніпро|харків)$/i.test(title))continue;
+    const [start,end]=pTime(g('time'));
+    const tp=txt(g('type'));out.push({kind:/^(Вебінар|Тренінг|Радіошоу|Атестація|Тест)$/i.test(tp)?tp[0].toUpperCase()+tp.slice(1).toLowerCase():kindOf(title),date,end_date:rg.e,start,end,title,imp:impOf(g('imp')),star:/⭐|★/.test(txt(g('imp'))),impText:txt(g('imp')).replace(/⭐️?/g,'').trim(),
+      aud:txt(g('aud')),org:txt(g('org')),trainer:txt(g('trainer')),link:urlOf(g('link'))||urlOf(g('reg2')),linkText:txt(g('reg2'))||txt(g('link')),note:txt(g('note'))})}
+  return out}
+function parseTests(rows){
+  const hi=findHdr(rows,[/тематика/,/старт/]);if(hi<0)throw new Error('Не знайшов заголовки «Тематика» і «Старт тестування» у вкладці тестів');
+  const m=colMap(rows[hi],[['month',/місяць/],['title',/тематика/],['start',/старт/],['end',/кінцев|термін/],['format',/формат/],['cat',/категор/],['dur',/час/],['aud',/для кого/],['res',/успішн/]]);
+  const yr=mkYear(),out=[];
+  for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]??'':'';
+    const title=clean(g('title'));if(!title)continue;
+    let s=pDate(g('start'),yr),e=pDate(g('end'),yr);if(!s&&!e)continue;s=s||e;e=e||s;if(e<s){const y=+e.slice(0,4)+1;e=y+e.slice(4)}
+    let dur=txt(g('dur'));if(/^\d+$/.test(dur))dur+=' хв';
+    out.push({kind:'Тест',date:s,end_date:e,start:'',end:'',title,imp:/атестац/i.test(txt(g('res'))+txt(g('cat')))?3:2,impText:txt(g('res')),
+      aud:txt(g('aud')),org:txt(g('format')),trainer:'',cat:txt(g('cat')),dur,link:'',linkText:'',note:/^\d+\/\d+$/.test(txt(g('res')))?'Пройшли: '+txt(g('res')):''})}
+  return out}
+function csvRows(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
+ if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))out.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
+// Якщо роки у вкладці «з'їхали» (старі рядки 2023…), зсуваємо так, щоб останні записи були біля сьогодні
+function fixYears(list){if(!list.length)return list;const now=new Date(),t0=new Date(now.getTime()-300*864e5).toISOString().slice(0,10);
+ let mx=list.reduce((m,e)=>e.date>m?e.date:m,'');let k=0;while(k<6){const y=(+mx.slice(0,4)+k)+mx.slice(4);if(y>=t0)break;k++}
+ if(!k)return list;const sh=d=>d?(+d.slice(0,4)+k)+d.slice(4):d;return list.map(e=>Object.assign({},e,{date:sh(e.date),end_date:sh(e.end_date)}))}
+const SHEET={id:'1AEhLYIOssVe5RBC8qla7RloF0Or9ES3swhgJ0M_tno8',tr:'101',te:'102',my:'0'};
+const csvUrl=g=>'https://docs.google.com/spreadsheets/d/'+SHEET.id+'/export?format=csv&gid='+g;
+function load(){return Promise.all([SHEET.tr,SHEET.te,SHEET.my].map(g=>fetch(csvUrl(g)).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}))).then(([a,b,c])=>{
+ let mine=[];try{mine=parseTrainings(csvRows(c)).filter(e=>!/^приклад рядка/i.test(e.note))}catch(e){}
+ return fixYears(parseTrainings(csvRows(a))).concat(mine,fixYears(parseTests(csvRows(b))))})}
+window.GNP={parseTrainings,parseTests,csvRows,fixYears,load};
+})();
+
 {
 /* ================= ДАННЫЕ (демо) =================
    В рабочей версии всё это приходит из Google-таблиц / базы.
    Структура задачника взята из таблицы «Дорожня карта для дашборда». */
-const TODAY=17, MONTH='грудня', WEEK=[14,15,16,17,18,19,20];
+const _NW=new Date(),TODAY=(_NW.getFullYear()===2026&&_NW.getMonth()===11)?_NW.getDate():(_NW>new Date(2026,11,31)?31:17), MONTH='грудня', _MON=TODAY-((new Date(2026,11,TODAY).getDay()+6)%7), WEEK=[0,1,2,3,4,5,6].map(i=>_MON+i);
 const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], WDF=['Понеділок','Вівторок','Середа','Четвер','П’ятниця','Субота','Неділя'];
 const dow=d=>(d+((new Date(2026,11,1).getDay()+6)%7)-1)%7;
 let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
@@ -14,6 +81,7 @@ const KV=[["kvv", "Велика Васильківська 66-68", "Київ", 2
 KV.forEach(([id,name,city,close])=>STORES.push({id,name,city,close,tu:SEREDA,region:'Центр',addr:KVADDR[id]}));
 ((window.__P&&window.__P.stores)||[]).forEach(x=>{if(x&&x.id&&!STORES.some(y=>y.id===x.id))STORES.push({id:String(x.id),name:String(x.name||x.id),city:String(x.city||''),close:+x.close||21,tu:String(x.tu||'Без ТУ'),region:String(x.region||(x.tu?'Регіон '+String(x.tu).split(' ')[0]:x.city)||'')})});
 const SRD=(window.__P.srd||{}),REAL_DAY=(Object.values(SRD).map(x=>x&&x.day).find(Boolean))||18;
+const FDAY=Object.keys(SRD).length?Math.min(REAL_DAY,TODAY):TODAY;
 const RSN=(window.__P.staff||{}),REAL_STAFF={};Object.entries(RSN).forEach(([sid,L])=>{if(L&&L.length)REAL_STAFF[sid]=L.map((n,i)=>({id:sid+'_'+(i+1),name:n,role:'Продавець-консультант'}))});
 Object.entries(SRD).forEach(([sid,r])=>{const dir=r.dir?[{id:sid+'_0',name:r.dir,role:'Директор'}]:[];
  if(REAL_STAFF[sid]){REAL_STAFF[sid]=dir.concat(REAL_STAFF[sid].filter(p=>p.name!==r.dir));return}
@@ -193,7 +261,7 @@ const thumbsFor=(n,files,type)=>(files&&files.length?files.map(f=>'<div class="t
 const NAV={
  store:[['tasks','Задачник','task'],['fin','Показники','chart'],['rating','Рейтинг','trophy'],['nps','NPS','star'],['staff','Графік','users'],['checkin','Чек-ін','pin'],['pen','Штрафні бали','alarm'],['training','Навчання','book']],
  tu:[['overview','Огляд','grid'],['fin','Показники','chart'],['rating','Рейтинг','trophy'],['tasks','Задачник','task'],['photos','Фото завдань','cam'],['nps','NPS','star'],['staff','Графік','users'],['visits','Мої візити','pin'],['pen','Штрафні бали','alarm'],['training','Навчання','book']],
- lead:[['lead','Огляд мережі','grid'],['fin','Показники','chart'],['rating','Рейтинг','trophy'],['tasks','Задачник','task'],['nps','NPS','star'],['photos','Фото завдань','cam'],['pen','Штрафні бали','alarm']]
+ lead:[['lead','Огляд мережі','grid'],['fin','Показники','chart'],['rating','Рейтинг','trophy'],['tasks','Задачник','task'],['nps','NPS','star'],['photos','Фото завдань','cam'],['pen','Штрафні бали','alarm'],['training','Навчання','book']]
 };
 const TITLE={pen:'Штрафні бали',rating:'Рейтинг',fin:'Показники',photos:'Фото завдань',overview:'Огляд магазинів',tasks:'Задачник',nps:'NPS',staff:'Графік персоналу',marketing:'Маркетинг',bookings:'Броні',checkin:'Чек-ін адмінскладу',visits:'Мої візити',training:'Навчання',coverage:'Фото- та відеозвіти по магазинах',lead:'Огляд мережі'};
 
@@ -224,7 +292,11 @@ CT[0].rcp.forEach((r,i)=>{if(i%5<3)CT[0].done[r]={at:'17 груд, '+(10+i%8)+':
 CT[1].done[TUS[1]]={at:'16 груд, 18:20',by:TUS[1],comment:'Надіслано'};CT[1].done[TUS[2]]={at:'17 груд, 09:05',by:TUS[2],comment:''};
 CT[2].rcp.forEach((r,i)=>{if(i%3!==1)CT[2].done[r]={at:'17 груд, '+(9+i%6)+':'+(15+i*3)%60,by:'Директор',comment:'Готово, фото додано'}});
 CT[3].done.kos={at:'15 груд, 17:40',by:'Директор',comment:'Розбіжностей немає'};
-const ctName=(t,r)=>t.target==='tu'?r:store(r).name;
+const ctDayN=iso=>Math.round((new Date(String(iso).slice(0,10)+'T12:00:00')-new Date(2026,11,1,12))/864e5)+1;
+const ctMap=t=>({id:t.id,title:t.title,desc:t.desc||'',due:ctDayN(t.due),dueIso:t.due,by:t.by,byRole:t.byRole,target:t.target,rcp:t.rcp||[],photo:!!t.photo,urgent:!!t.urgent,created:ctDayN(t.created),done:t.done||{}});
+if(window.__P&&Array.isArray(window.__P.tasks)){CT.length=0;window.__P.tasks.forEach(t=>CT.push(ctMap(t)));CT.sort((a,b)=>b.created-a.created)}
+const ctApi=(o,ok,fail)=>{if(!window.__API){ok&&ok({ok:true});return}window.__API(o).then(r=>{if(r&&r.ok)ok&&ok(r);else{toast('Не вдалося зберегти: '+((r&&r.err)||'помилка'));fail&&fail()}}).catch(()=>{toast('Немає звʼязку з сервером');fail&&fail()})};
+const ctName=(t,r)=>t.target==='tu'?r:(store(r)||{name:r}).name;
 const ctSt=(t,r)=>t.done[r]?'ok':t.due<TODAY?'bad':'wip';
 const ctFor=(kind,id)=>CT.filter(t=>t.target===kind&&t.rcp.includes(id));
 const ctMine=()=>CT.filter(t=>t.by===meName());
@@ -256,7 +328,7 @@ function ctNew(){const lead=S.role==='lead',tg=S.ctT||'tt',meTU=lead?null:(MINE[
   '<div class="ctq"><button class="btn sec" data-a="ctAll" data-v="1">Обрати всі</button><button class="btn sec" data-a="ctAll" data-v="0">Очистити</button>'+(lead?'':'<button class="btn sec" data-a="ctMine">Тільки мої ТТ</button>')+regs.map(r=>'<button class="btn sec" data-a="ctReg" data-v="'+esc(r)+'">'+esc(r)+'</button>').join('')+'<span class="ctcnt" id="ctcnt"></span></div><div class="ctpick">'+tuL.map(u=>{const L=STORES.filter(s=>s.tu===u);return '<div class="ctg"><button class="ctg-h" data-a="ctTU" data-v="'+esc(u)+'" title="Обрати / зняти всі ТТ цього ТУ">'+ic('check')+'<b>'+esc(u)+(u===meTU?' · мої ТТ':'')+'</b><small>регіон '+esc(L[0].region)+' · '+L.length+' ТТ</small></button>'+L.map(s=>'<label class="ckl"><input type="checkbox" name="ctr" value="'+s.id+'" data-reg="'+esc(s.region)+'" data-tu="'+esc(u)+'" data-mine="'+(u===meTU?1:0)+'"'+(u===meTU?' checked':'')+'><span><b>'+esc(s.name)+'</b><small>'+esc(s.city)+'</small></span></label>').join('')+'</div>'}).join('')+'</div>';
  open(mhead('Нова задача','Для ТУ або торгових точок будь-якого регіону')+'<div class="mb ctform"><div class="tabs">'+seg(['Торговим точкам','ТУ'],tg==='tu'?'ТУ':'Торговим точкам','ctT')+'</div>'+'<label class="fl">Назва задачі *<input class="inp" id="ct-t" maxlength="90" placeholder="Наприклад: перевірити цінники на акцію"></label>'+
   '<label class="fl">Опис<textarea class="inp" id="ct-d" rows="3" placeholder="Що саме зробити, як звітувати"></textarea></label>'+
-  '<div class="ctrow"><label class="fl">Термін<input class="inp" type="date" id="ct-due" min="2026-12-17" max="2026-12-31" value="2026-12-19"></label><label class="ckl inl"><input type="checkbox" id="ct-urg"><span><b>Терміново</b></span></label><label class="ckl inl"><input type="checkbox" id="ct-ph"><span><b>Потрібне фото</b></span></label></div>'+
+  '<div class="ctrow"><label class="fl">Термін<input class="inp" type="date" id="ct-due" min="'+gnT()+'" max="'+gnAdd(90)+'" value="'+gnAdd(2)+'"></label><label class="ckl inl"><input type="checkbox" id="ct-urg"><span><b>Терміново</b></span></label><label class="ckl inl"><input type="checkbox" id="ct-ph"><span><b>Потрібне фото</b></span></label></div>'+
   '<div class="fl">Кому</div>'+list+
   '<div class="acts"><button class="btn sec" data-a="close">Скасувати</button><button class="btn pri" data-a="ctSave">'+ic('check')+'Надіслати задачу</button></div></div>');modal.classList.add('mbig');ctCount()}
 function ctCount(){const el=document.getElementById('ctcnt');if(el)el.textContent='обрано: '+modal.querySelectorAll('input[name=ctr]:checked').length}
@@ -275,7 +347,7 @@ function tbcDetail(sid){const s=store(sid),tl=tasksFor(TODAY),sts=tl.map(t=>tSta
 function tuWeek(){const N=MINE.length;
  const cell=(sid,d)=>{const l=tasksFor(d);if(!l.length)return{st:'off',txt:'вихідний',n:''};if(d>TODAY)return{st:'plan',txt:l.length+' зав.',n:''};const c={ok:0,wip:0,bad:0,plan:0};l.forEach(t=>c[tState(sid,t,d)]++);const st=c.bad?'bad':c.wip?'wip':'ok';return{st,n:c.ok+'/'+l.length,txt:st==='ok'?'закрито':st==='bad'?c.bad+' не закрито':'в роботі'}};
  const head=WEEK.map((d,i)=>{const past=d<=TODAY,cs=MINE.map(s=>cell(s.id,d).st),ok=cs.filter(x=>x==='ok').length,bad=cs.filter(x=>x==='bad').length;return '<th scope="col" class="tw-d'+(d===TODAY?' today':'')+'"><span>'+WD[i]+' <b>'+d+'</b>'+(d===TODAY?'<em>сьогодні</em>':'')+'</span>'+(past?'<small><i class="g">'+ic('check')+ok+'</i><i class="r">'+ic('alarm')+bad+'</i></small><span class="tw-bar"><i class="ok" style="flex:'+ok+'"></i><i class="wip" style="flex:'+(N-ok-bad)+'"></i><i class="bad" style="flex:'+bad+'"></i></span>':'<small class="m">план</small>')+'</th>'}).join('');
- const rows=MINE.map(s=>{const w=weekPct(s.id);return '<tr><th scope="row" class="tw-n"><button data-pick="'+s.id+'" data-go2="tasks"><b>'+esc(s.name)+'</b><small>'+s.city+'</small></button></th>'+WEEK.map(d=>{const c=cell(s.id,d);return '<td class="'+(d===TODAY?'today':'')+'">'+(c.st==='off'?'<span class="twc off">'+c.txt+'</span>':'<button class="twc st-'+c.st+'" data-a="twCell" data-v="'+s.id+'|'+d+'" title="'+esc(s.name)+', '+d+' '+MONTH+': '+c.txt+'">'+(c.st==='plan'?'':'<span class="twi">'+stIco(c.st==='plan'?'wip':c.st)+'</span>')+'<b>'+(c.n||c.txt)+'</b>'+(c.n?'<small>'+c.txt+'</small>':'')+'</button>')+'</td>'}).join('')+'<td class="tw-w"><b class="'+pctCls(w)+'">'+w+'%</b></td></tr>'}).join('');
+ const rows=MINE.map(s=>{const w=weekPct(s.id);return '<tr><th scope="row" class="tw-n"><button data-pick="'+s.id+'" data-go2="tasks"><b>'+esc(s.name)+'</b><small>'+s.city+'</small></button></th>'+WEEK.map(d=>{const c=cell(s.id,d);return '<td class="'+(d===TODAY?'today':'')+'">'+(c.st==='off'?'<span class="twc off">'+c.txt+'</span>':'<button class="twc st-'+c.st+'" data-a="twCell" data-v="'+s.id+'|'+d+'" title="'+esc(s.name)+', '+d+' '+MONTH+': '+c.txt+'">'+'<span class="twl">'+(c.st==='plan'?'':'<span class="twi">'+stIco(c.st)+'</span>')+'<b>'+(c.n||c.txt)+'</b></span>'+(c.n?'<small>'+c.txt+'</small>':'')+'</button>')+'</td>'}).join('')+'<td class="tw-w"><b class="'+pctCls(w)+'">'+w+'%</b></td></tr>'}).join('');
  return '<section class="panel tw-panel"><div class="ph"><h2>'+ic('cal')+' Тиждень по ТТ — хто закрив задачі</h2><span class="note2">Клацніть клітинку — задачник ТТ за цей день</span></div><div class="tw-wrap"><table class="tw"><thead><tr><th scope="col" class="tw-n">Торгова точка</th>'+head+'<th scope="col" class="tw-w">Тиждень</th></tr></thead><tbody>'+rows+'</tbody></table></div></section><div style="height:16px"></div>'}
 function vTasks(){
  if(S.role==='lead')return ctBlock();
@@ -304,8 +376,15 @@ function vTasks(){
  const sid=cur(),st=dayStat(sid,S.day);
  const lvl=(v,g,a)=>v>=g?'ok':v>=a?'wip':'bad',wp=weekPct(sid),mw=winOf(TODAY)>=0?MONTHLY[winOf(TODAY)]:null,mt=mw?mw.list.map((x,i)=>isDone(sid,'m'+winOf(TODAY)+'_'+i)):[],tk=Object.keys(TALKS[sid]).length,tkAll=STAFF[sid].length-1,ds=tasksFor(S.day).map(t=>tState(sid,t,S.day)),dst=ds.includes('bad')?'bad':ds.includes('wip')?'wip':ds.length&&ds.every(x=>x==='plan')?'plan':'ok';
  const T=(st,icon,label,val,sub,bar)=>'<div class="tile st-'+st+'"><span class="tl">'+ic(icon)+label+'</span><b>'+val+'</b>'+(bar!=null?'<span class="mbar"><span style="width:'+Math.min(100,bar)+'%"></span></span>':'')+'<span class="tsub">'+sub+'</span></div>';
- return (S.role==='tu'?'<div class="ct-bar sm"><div><b>Задача для цієї ТТ</b><small>Буде видно директору в задачнику</small></div><button class="btn pri ctnew" data-a="ctNew1">'+ic('plus')+'Створити задачу</button></div>':'')+ctStoreBlock(sid)+'<div class="tiles tbk">'+T(dst,'task',(S.day===TODAY?'Сьогодні':S.day+' '+MONTH),st.done+'<small> / '+st.all+'</small>',WDF[dow(S.day)]+' · '+ST_L[dst].toLowerCase(),st.all?st.done/st.all*100:100)+T(lvl(wp,85,70),'cal','Тиждень',wp+'%','Виконання з понеділка',wp)+(mw?T(mt.every(Boolean)?'ok':'wip','clock','За числами '+mw.from+'–'+mw.to,mt.filter(Boolean).length+'<small> / '+mt.length+'</small>',mt.every(Boolean)?'Усе виконано':'До '+mw.to+' '+MONTH,mt.filter(Boolean).length/mt.length*100):T('plan','clock','За числами','—','Зараз немає вікна',null))+T(tk>=tkAll?'ok':tk>=tkAll/2?'wip':'bad','users','Бесіди з ПК',tk+'<small> / '+tkAll+'</small>','Проведено цього тижня',tk/tkAll*100)+'</div>'+'</div>'+
- panel('Тиждень 14–20 '+MONTH,weekStrip(sid))+'<div style="height:16px"></div>'+panel(WDF[dow(S.day)]+', '+S.day+' '+MONTH,taskList(sid,S.day),'<span class="note2">Натисніть на завдання, щоб відкрити деталі</span>')+'<div style="height:16px"></div>'+photoArchive(sid);
+ const CTL=ctFor('tt',sid),isUrg=t=>!t.done[sid]&&(t.urgent||t.due<TODAY),urgCT=CTL.filter(isUrg),restCT=CTL.filter(t=>!isUrg(t)),openRest=restCT.filter(t=>!t.done[sid]).sort((a,b)=>a.due-b.due),doneCT=restCT.filter(t=>t.done[sid]);
+ const lateDaily=[];if(S.day===TODAY)WEEK.filter(x=>x<TODAY).forEach(d=>tasksFor(d).forEach(t=>{if(tState(sid,t,d)==='bad')lateDaily.push({t,d})}));
+ const BH=(cls,icon,title,n,sub)=>'<div class="tb-h tb-'+cls+'"><span class="tb-i">'+ic(icon)+'</span><div><h2>'+title+(n!=null?' <span class="tb-n">'+n+'</span>':'')+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>';
+ const urgN=urgCT.length+lateDaily.length;
+ const b1='<section class="tb tb-urg'+(urgN?'':' empty')+'">'+BH('urg','alarm','Термінові',urgN,urgN?'Прострочені й термінові — закрийте першими':'Термінових задач немає')+(urgN?'<div class="ctl">'+urgCT.sort((a,b)=>a.due-b.due).map(t=>ctRow(t,sid)).join('')+'</div>'+(lateDaily.length?'<div class="blks tb-late">'+lateDaily.slice(0,8).map(x=>tCard(sid,x.t,x.d)).join('')+'</div>':''):'')+'</section>';
+ const b2='<section class="tb">'+BH('day','task','Щоденні · '+(S.day===TODAY?'сьогодні':S.day+' '+MONTH),st.done+' / '+st.all,WDF[dow(S.day)]+' · натисніть на задачу, щоб відкрити')+taskList(sid,S.day)+'</section>';
+ const b3=CTL.length?'<section class="tb">'+BH('tu','send','Від ТУ та керівництва',openRest.length,openRest.length?'Не виконано: '+openRest.length:'Усі задачі виконано')+(openRest.length?'<div class="ctl">'+openRest.map(t=>ctRow(t,sid)).join('')+'</div>':'')+(doneCT.length?'<details class="tb-done"><summary>Виконані · '+doneCT.length+'</summary><div class="ctl">'+doneCT.map(t=>ctRow(t,sid)).join('')+'</div></details>':'')+'</section>':'';
+ const b4='<section class="tb">'+BH('stat','chart','Виконання',null,'Тиждень '+WEEK[0]+'–'+WEEK[6]+' '+MONTH)+'<div class="tiles tbk">'+T(dst,'task',(S.day===TODAY?'Сьогодні':S.day+' '+MONTH),st.done+'<small> / '+st.all+'</small>',WDF[dow(S.day)]+' · '+ST_L[dst].toLowerCase(),st.all?st.done/st.all*100:100)+T(lvl(wp,85,70),'cal','Тиждень',wp+'%','Виконання з понеділка',wp)+(mw?T(mt.every(Boolean)?'ok':'wip','clock','За числами '+mw.from+'–'+mw.to,mt.filter(Boolean).length+'<small> / '+mt.length+'</small>',mt.every(Boolean)?'Усе виконано':'До '+mw.to+' '+MONTH,mt.filter(Boolean).length/mt.length*100):T('plan','clock','За числами','—','Зараз немає вікна',null))+T(tk>=tkAll?'ok':tk>=tkAll/2?'wip':'bad','users','Бесіди з ПК',tk+'<small> / '+tkAll+'</small>','Проведено цього тижня',tk/tkAll*100)+'</div>'+weekStrip(sid)+'</section>';
+ return (S.role==='tu'?'<div class="ct-bar sm"><div><b>Задача для цієї ТТ</b><small>Буде видно директору в задачнику</small></div><button class="btn pri ctnew" data-a="ctNew1">'+ic('plus')+'Створити задачу</button></div>':'')+b1+b2+b3+b4+photoArchive(sid);
 }
 function phThumb(p,big){const dl=daysLeft(p);return '<button class="phx" data-ph="'+p.id+'" aria-label="Фото від '+fmtD(p.at)+'"><img src="'+p.url+'" alt=""><span class="ph-d">'+fmtD(p.at)+'</span><span class="ph-l '+(dl<=3?'r':dl<=7?'a':'')+'">'+(dl<=0?'сьогодні':'ще '+dl+' дн.')+'</span></button>'}
 function photoBlock(sid,key,req){const l=phOf(sid,key);return '<div class="phb"><div class="phh"><b>Фото'+(l.length?' · '+l.length:'')+(req?' <span class="chip o">обов’язково</span>':'')+'</b><span class="note2">Зберігаються '+RET+' днів, потім видаляються автоматично</span></div>'+(l.length?'<div class="phs">'+l.map(p=>phThumb(p)).join('')+'</div>':'')+fileDrop('tfiles','image/*','Додати фото · можна кілька')+'</div>'}
@@ -362,7 +441,7 @@ function openTalks(part){
 const NPSW=(window.__P.npsw||{weeks:[49,50,51],period:"",rows:[]});
 const npsR=a=>a&&a[1]?Math.round((a[2]-a[4])/a[1]*1000)/10:null;
 const npsSum=list=>{const t=[0,0,0,0,0];list.forEach(a=>{if(a)for(let i=1;i<5;i++)t[i]+=a[i]});t[0]=npsR(t);return t[1]?t:null};
-const npsLv=v=>v==null?'plan':v>=90?'ok':v>=80?'wip':'bad';
+const npsLv=v=>v==null?'plan':v>=95?'ok':v>=90?'wip':'bad';
 const npsP=v=>v==null?'—':(Math.round(v*10)/10).toLocaleString('uk-UA')+'%';
 function npsReport(){
  const W=NPSW.weeks,mode=S.npsW||'Усього',wi=mode==='Усього'?-1:W.indexOf(+mode.replace('Тиждень ',''));
@@ -378,10 +457,9 @@ function npsReport(){
  const head='<div class="nk-row">'+(tot?K(npsLv(tot[0]),'NPS',npsP(tot[0]),(wi<0?'період '+NPSW.period:'тиждень '+W[wi]))+K('plan','Оцінок',nf.format(tot[1]),'позначених замовлень')+K('ok','Промоутери',tot[2],Math.round(tot[2]/tot[1]*100)+'% · оцінки 9–10')+K('wip','Нейтрали',tot[3],Math.round(tot[3]/tot[1]*100)+'% · оцінки 7–8')+K(tot[4]?'bad':'ok','Детрактори',tot[4],Math.round(tot[4]/tot[1]*100)+'% · оцінки 0–6'):'<div class="empty">Немає оцінок за цей період</div>')+'</div>';
  const tabs='<div class="nr-tools">'+seg(['Усього',...W.map(w=>'Тиждень '+w)],mode,'npsW')+seg(['За NPS','За детракторами','За кількістю оцінок'],so,'npsSort')+'</div>';
  const trend=r=>'<span class="nr-tr">'+r.w.map((a,i)=>'<i class="st-'+npsLv(a?a[0]:null)+'" title="Тиждень '+W[i]+'"><small>'+W[i]+'</small>'+(a?Math.round(a[0]):'—')+'</i>').join('')+'</span>';
- const body=L.map((x,i)=>{const v=x.v,st=npsLv(v[0]),pk=x.r.sid&&S.role==='tu'?' data-pick="'+x.r.sid+'" role="button" tabindex="0"':'',me=S.role==='tu'&&S.sel!=='all'&&x.r.sid===S.sel;
-  return '<div class="nr st-'+st+(me?' me':'')+'"'+pk+'><span class="nr-n'+(i<3&&so==='За NPS'?' top':'')+'">'+(i+1)+'</span><span class="nr-t"><b>'+esc(nameOf(x.r))+'</b><small>'+esc(cityOf(x.r))+(x.r.sid&&S.role==='lead'?' · '+esc(store(x.r.sid).tu):'')+'</small><span class="nr-bar"><i class="p" style="width:'+v[2]/v[1]*100+'%"></i><i class="a" style="width:'+v[3]/v[1]*100+'%"></i><i class="d" style="width:'+v[4]/v[1]*100+'%"></i></span></span>'+(wi<0?trend(x.r):'')+
-  '<span class="nr-cs"><span class="nr-c"><small>Оцінок</small><b>'+v[1]+'</b></span><span class="nr-c g"><small>Промоутери</small><b>'+v[2]+'</b></span><span class="nr-c a"><small>Нейтрали</small><b>'+(v[3]||'—')+'</b></span><span class="nr-c r"><small>Детрактори</small><b>'+(v[4]||'—')+'</b></span></span><span class="nr-v"><b>'+npsP(v[0])+'</b></span></div>'}).join('');
- return panel('NPS по магазинах · '+scope,(one?'<div class="nr-one">'+ic('filter')+'Показано тільки <b>'+esc(store(S.sel).name)+'</b> — обрано у фільтрі вгорі<button class="btn sec" data-a="finBack">Показати всі ТТ</button></div>':'')+head+tabs+'<div class="nr-list">'+(body||'<div class="empty">Немає оцінок за цей тиждень</div>')+'</div><div class="legend"><span>NPS = (промоутери − детрактори) / усі оцінки. Зелений — від 90%, жовтий — 80–90%, червоний — нижче 80%. Дані зі звіту «Розниця», '+NPSW.period+'.</span></div>')+'<div style="height:16px"></div>';
+ const body=L.length?'<div class="npt-wrap"><table class="npt"><thead><tr><th class="c-n">№</th><th class="c-t">Торгова точка</th><th class="c-g"><span class="hl">Промоутери</span><span class="hs">Пром.</span><small>9–10</small></th><th class="c-a"><span class="hl">Нейтрали</span><span class="hs">Нейтр.</span><small>7–8</small></th><th class="c-r"><span class="hl">Детрактори</span><span class="hs">Детр.</span><small>0–6</small></th><th class="c-o">Оцінок</th><th class="c-v">NPS</th></tr></thead><tbody>'+L.map((x,i)=>{const v=x.v,st=npsLv(v[0]),pk=x.r.sid&&S.role==='tu'?' data-pick="'+x.r.sid+'" tabindex="0"':'',me=S.role==='tu'&&S.sel!=='all'&&x.r.sid===S.sel;
+  return '<tr class="st-'+st+(me?' me':'')+(pk?' pk':'')+'"'+pk+'><td class="c-n">'+(i+1)+'</td><td class="c-t"><b>'+esc(nameOf(x.r))+'</b><small>'+esc(cityOf(x.r))+(x.r.sid&&S.role==='lead'?' · '+esc(store(x.r.sid).tu):'')+'</small></td><td class="c-g"><b>'+(v[2]||0)+'</b></td><td class="c-a"><b>'+(v[3]||'—')+'</b></td><td class="c-r"><b>'+(v[4]||'—')+'</b></td><td class="c-o"><b>'+v[1]+'</b></td><td class="c-v"><span class="npv st-'+st+'">'+npsP(v[0])+'</span></td></tr>'}).join('')+'</tbody></table></div>':'';
+ return panel('NPS по магазинах · '+scope,(one?'<div class="nr-one">'+ic('filter')+'Показано тільки <b>'+esc(store(S.sel).name)+'</b> — обрано у фільтрі вгорі<button class="btn sec" data-a="finBack">Показати всі ТТ</button></div>':'')+head+tabs+'<div class="nr-list">'+(body||'<div class="empty">Немає оцінок за цей тиждень</div>')+'</div><div class="legend"><span>NPS = (промоутери − детрактори) / усі оцінки. Зелений — 95% і вище, жовтий — 90–94%, червоний — нижче 90%. Дані зі звіту «Розниця», '+NPSW.period+'.</span></div>')+'<div style="height:16px"></div>';
 }
 function vNps(){
  const L=scoped(),all=L.flatMap(s=>NPS[s.id].map(x=>({...x,sid:s.id})));
@@ -589,6 +667,15 @@ function vVisits(){
 
 /* ================= ОБУЧЕНИЕ ================= */
 function vTraining(){
+ if(GNEV===null)return gnPanel();
+ const t=gnT(),u14=gnUpcoming(14),act=(GNEV||[]).filter(e=>e.kind==='Тест'&&e.date<=t&&(e.end_date||e.date)>=t),kpi=u14.filter(e=>e.imp>=3),nx=(GNEV||[]).find(e=>(e.end_date||e.date)>=t&&!(e.kind==='Тест'&&e.date<=t));
+ const m0=t.slice(0,8)+'01',to=gnAdd(45),all=(GNEV||[]).filter(e=>(e.end_date||e.date)>=m0&&e.date<=to);
+ const kp='<div class="kpis">'+card('cal','Навчань на 14 днів',u14.length,u14.length?'вебінари, тренінги, тести':'поки не заплановано')+card('alarm','Впливають на KPI',kpi.length,'з найближчих 14 днів',null,kpi.length?'r':'')+card('book','Тести зараз',act.length,act.length?act.map(e=>e.title).join(', '):'немає активних тестів')+card('target','Наступне',nx?gnDay(nx.date):'—',nx?esc(nx.title):'немає в графіку')+'</div>';
+ const fut=all.filter(e=>(e.end_date||e.date)>=t),past=all.filter(e=>(e.end_date||e.date)<t).reverse();
+ const full=panel('Увесь графік',(all.length?(fut.length?'<div class="gn-sep">Попереду · '+fut.length+'</div><div class="gn-list">'+fut.map(gnRow).join('')+'</div>':'<div class="gn-empty">Попереду подій поки немає.</div>')+(past.length?'<div class="gn-sep past">Минулі · '+past.length+' · від найновіших</div><div class="gn-list">'+past.map(e=>gnRow(e).replace('class="gn-r','class="gn-r past')).join('')+'</div>':''):'<div class="gn-empty">Подій немає.</div>'));
+ return kp+gnPanel()+'<div style="height:14px"></div>'+full;
+}
+function vTraining0(){
  const L=scoped();
  const up='<div class="list">'+TRN.map((t,ti)=>'<button class="row" data-trn="'+ti+'">'+ic('book','o')+'<span class="t"><b>'+esc(t.title)+'</b><small>'+t.day+' '+MONTH+', '+t.time+' · '+esc(t.fmt)+' · '+esc(t.who)+'</small></span>'+chip(t.day-TODAY<=1?'Завтра':'Через '+(t.day-TODAY)+' дн.',t.day-TODAY<=1?'a':'')+'</button>').join('')+'</div>';
  if(S.role==='tu'&&S.sel==='all')return '<div class="kpis">'+card('book','Тест «Акції грудня»',Math.round(sum(MINE,s=>trPct(s.id))/MINE.length)+'%','Склали співробітники регіону',Math.round(sum(MINE,s=>trPct(s.id))/MINE.length))+card('cal','Тренінги',TRN.length,'Найближчі 7 днів')+card('alarm','Не склали',sum(MINE,s=>Object.values(TR[s.id]).filter(x=>x.t1.st!=='Склав').length),'Дедлайн '+TESTS[0].deadline+' '+MONTH,null,'r')+card('bot','Перевірено ботом',sum(MINE,s=>Object.values(TR[s.id]).filter(x=>x.shot).length),'Скриншотів проходження')+'</div><div class="grid2"><div class="col">'+panel('Здача тестів по магазинах','<div class="hbars">'+MINE.map(s=>'<button class="hb" data-pick="'+s.id+'" style="text-align:left"><div class="l"><span>'+esc(s.name)+'</span><b class="'+pctCls(trPct(s.id))+'">'+trPct(s.id)+'%</b></div><div class="track"><div class="fill '+(trPct(s.id)>=90?'g':trPct(s.id)<60?'r':'')+'" style="width:'+trPct(s.id)+'%"></div></div></button>').join('')+'</div>')+'</div><div class="col">'+panel('Найближчі тренінги',up)+'</div></div>';
@@ -620,7 +707,7 @@ function ovStrip(L){const tT=sum(L,s=>dayStat(s.id,TODAY).all),tD=sum(L,s=>daySt
   ovk(wk>=85?'ok':wk>=70?'wip':'bad','cal','Задачник за тиждень',wk+'%','середнє з понеділка',wk,'tasks')+
   ovk(npsLv(nps),'star','NPS',nps+'%',no?no+' низьких не опрацьовано':'усі опрацьовано',nps,'nps')+
   (S.role==='tu'?ovk(miss?'bad':'ok','pin','Візити ТУ',(L.length-miss)+'<small> / '+L.length+'</small>',miss?miss+' ТТ без візиту 14+ днів':'усі охоплені',(L.length-miss)/L.length*100,'visits'):ovk(no?'bad':'ok','alarm','Низькі оцінки',no,no?'чекають дзвінка клієнту':'усі опрацьовано',null,'nps'))+
-  ovk(edu>=80?'ok':edu>=50?'wip':'bad','book','Навчання',edu+'%','склали тест «Акції грудня»',edu,'training')+
+  (()=>{const u=GNEV?gnUpcoming(7):[],nx=GNEV?GNEV.find(e=>(e.end_date||e.date)>=gnT()):null,k=u.filter(e=>e.imp>=3).length;return ovk(u.length?(k?'wip':'ok'):'ok','book','Навчання',GNEV?String(u.length):'…',GNEV?(u.length?'за 7 днів'+(k?' · '+k+' на KPI':''):nx?'наступне: '+gnDay(nx.date).toLowerCase():'навчань немає'):'завантажую графік',null,'training')})()+
  '</div>'}
 function vOverview(){
  const L=MINE,tT=sum(L,s=>dayStat(s.id,TODAY).all),tD=sum(L,s=>dayStat(s.id,TODAY).done);
@@ -709,14 +796,17 @@ STORES.forEach((s,k)=>{let r=(k*9301+49297)%233280;const R=()=>(r=(r*9301+49297)
 });
 (function(){const CK=['main','tech','acc','serv'],sm=(C,i)=>CK.reduce((a,c)=>a+(C[c][i]||0),0);
  Object.entries(SRD).forEach(([sid,r])=>{const f=FIN[sid];if(!f)return;const plan=sm(r.cat,0),fact=r.to||sm(r.cat,1),k=fact/f.fact;
-  f.days=f.days.map(v=>Math.round(v*k));const df=fact-f.days.reduce((a,b)=>a+b,0);f.days[f.days.length-2]+=df;
-  const avg=f.fact/f.checks;f.plan0=f.plan;f.plan=plan;f.fact=fact;f.today=f.days[f.days.length-1];f.serv=r.cat.serv[1];f.acc=r.cat.acc[1];f.bu*=k;f.buServ*=k;f.checks=Math.round(fact/avg);f.rass=Math.round(f.rass*k);
+  const base=f.days.slice(0,FDAY).reduce((a,b)=>a+b,0)||1,k2=fact/base;f.days=f.days.map((v,i)=>i<FDAY?Math.round(v*k2):0);
+  const H=(window.__P&&window.__P.hist)||{},known={};for(let d=2;d<=FDAY;d++){const a1=H[d]&&H[d][sid],a0=H[d-1]&&H[d-1][sid];if(a1!=null&&a0!=null&&a1>=a0)known[d]=a1-a0}
+  if(Object.keys(known).length){const kn=Object.values(known).reduce((a,b)=>a+b,0),rest=f.days.reduce((a,b,i)=>a+(known[i+1]==null&&i<FDAY?b:0),0)||1,kr=Math.max(0,fact-kn)/rest;f.days=f.days.map((v,i)=>i>=FDAY?0:known[i+1]!=null?Math.round(known[i+1]):Math.round(v*kr));f.daysExact=Object.keys(known).map(Number)}
+  const df=fact-f.days.reduce((a,b)=>a+b,0);f.days[FDAY-1]+=df;
+  const avg=f.fact/f.checks;f.plan0=f.plan;f.plan=plan;f.fact=fact;f.today=f.days[FDAY-1];f.serv=r.cat.serv[1];f.acc=r.cat.acc[1];f.bu*=k;f.buServ*=k;f.checks=Math.round(fact/avg);f.rass=Math.round(f.rass*k);
   f.visitors=r.convF>1?Math.round(f.checks/(r.convF/100)):Math.round(f.visitors*k);
   f.cat=r.cat;f.real=1;f.kpi=r.kpi;f.bonus=r.bonus;f.dirName=r.dir;f.npsDir=r.nps;f.to1c=r.to;
   const byN={};r.sellers.forEach(x=>byN[x.name]=x);
   f.sellers=f.sellers.map(p=>{const x=byN[p.name];if(!x)return{...p,plan:Math.max(p.plan,1),fact:0,serv:0,acc:0,checks:1,nodata:1};const pl=sm(x.cat,0),fa=Math.max(0,sm(x.cat,1));
    return{...p,plan:pl||fa||1,fact:fa,serv:Math.max(0,x.cat.serv[1]||0),acc:Math.max(0,x.cat.acc[1]||0),checks:Math.max(1,Math.round(fa/avg)),cat:x.cat,grade:x.grade,bonus:x.bonus,kpi:x.kpi,real:1}})})})();
-const CATN={main:'Основні товари',tech:'Побутова техніка',acc:'Аксесуари',serv:'Послуги'};
+const CATN={main:'Основа',serv:'Послуги',acc:'Аксесуари',tech:'БТ'},CATW={main:30,serv:25,acc:25,tech:20};
 function catBlock(cats,title){const C={};cats.forEach(c=>Object.keys(CATN).forEach(k=>{C[k]=C[k]||[0,0];C[k][0]+=c[k][0]||0;C[k][1]+=c[k][1]||0}));const el=REAL_DAY/MDAYS;
  return '<div class="cat-grid">'+Object.keys(CATN).map(k=>{const[pl,fa]=C[k],pr=pl?fa/pl/el*100:0,st=lvl3(pr,100,90);return '<div class="cat-c st-'+st+'"><div class="cat-h"><b>'+CATN[k]+'</b><span class="pill pill-'+st+'">прогноз '+PCT(pr)+'</span></div><div class="cat-v">'+MLN(fa)+'</div><div class="cat-s">з плану '+MLN(pl)+' · '+PCT(pl?fa/pl*100:0)+'</div><span class="cat-bar"><i style="width:'+Math.min(100,pl?fa/pl*100:0)+'%"></i><em style="left:'+el*100+'%"></em></span></div>'}).join('')+'</div><div class="legend"><span>'+(title||'Дані 1С за 1–'+REAL_DAY+' грудня.')+' Прогноз — виконання плану на кінець місяця за поточним темпом. Риска — де маємо бути на сьогодні.</span></div>'}
 function finAgg(list){const a={plan:0,fact:0,today:0,serv:0,acc:0,bu:0,buServ:0,checks:0,visitors:0,rass:0,days:Array(TODAY).fill(0)};list.forEach(s=>{const f=FIN[s.id];['plan','fact','today','serv','acc','bu','buServ','checks','visitors','rass'].forEach(k=>a[k]+=f[k]);f.days.forEach((v,i)=>a.days[i]+=v)});return a}
@@ -724,7 +814,7 @@ const nf=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:0});
 const UAH=v=>nf.format(Math.round(v))+' ₴';
 const MLN=v=>v>=1e6?(v/1e6).toFixed(2).replace('.',',')+' млн ₴':v>=1e3?Math.round(v/1e3)+' тис ₴':UAH(v);
 const PCT=v=>(Math.round(v*10)/10).toString().replace('.',',')+'%';
-function finCalc(a){const elapsed=(TODAY-1+.5)/MDAYS,planToDate=a.plan*elapsed,pct=a.fact/a.plan*100,fc=a.fact/elapsed,left=Math.max(0,a.plan-a.fact),perDay=left/(MDAYS-TODAY+.5);
+function finCalc(a){const real=Object.keys(SRD).length>0,elapsed=real?FDAY/MDAYS:(TODAY-1+.5)/MDAYS,planToDate=a.plan*elapsed,pct=a.fact/a.plan*100,fc=a.fact/elapsed,left=Math.max(0,a.plan-a.fact),perDay=left/Math.max(1,MDAYS-(real?FDAY:TODAY-.5));
  return{pct,elapsedPct:elapsed*100,planToDate,dev:a.fact-planToDate,forecast:fc,fcPct:fc/a.plan*100,perDay,todayPlan:a.plan/MDAYS,servPct:a.serv/a.fact*100,accPct:a.acc/a.fact*100,buPct:a.bu/a.fact*100,buServPct:a.buServ/a.bu*100,avg:a.fact/a.checks,conv:a.checks/a.visitors*100,rassPct:a.rass/a.checks*100}}
 const lvl3=(v,g,a)=>v>=g?'ok':v>=a?'wip':'bad';
 const FM=[
@@ -761,12 +851,43 @@ let FINSCOPE=null,BACKFN=null;
 function addBack(fn,label){BACKFN=fn;const mh=modal.querySelector('.mh,.sc-hero');if(!mh)return;mh.insertAdjacentHTML('beforebegin','<button class="mback" data-a="mback">'+ic('left')+(label||'Назад')+'</button>')}
 const fromDrill=()=>modal.open&&!!modal.querySelector('.fd-list');
 function finHero(a,c,title){const st=lvl3(c.pct/c.elapsedPct*100,100,93);
- return '<section class="fin-hero st-'+st+'"><div class="fh-top"><div><span class="fh-l">'+ic('target')+title+' · грудень</span><div class="fh-big">'+MLN(a.fact)+'</div><span class="fh-s">факт на '+TODAY+' '+MONTH+' з плану <b>'+MLN(a.plan)+'</b></span></div><div class="fh-pct"><b>'+PCT(c.pct)+'</b><span class="pill pill-'+st+'">'+(c.dev>=0?'випереджаємо на ':'відстаємо на ')+MLN(Math.abs(c.dev))+'</span></div></div>'+
+ return '<section class="fin-hero st-'+st+'"><div class="fh-top"><div><span class="fh-l">'+ic('target')+title+' · грудень</span><div class="fh-big">'+MLN(a.fact)+'</div><span class="fh-s">факт на '+FDAY+' '+MONTH+' з плану <b>'+MLN(a.plan)+'</b></span></div><div class="fh-pct"><b>'+PCT(c.pct)+'</b><span class="pill pill-'+st+'">'+(c.dev>=0?'випереджаємо на ':'відстаємо на ')+MLN(Math.abs(c.dev))+'</span></div></div>'+
  '<div class="fh-bar"><span class="fh-fill" style="width:'+Math.min(100,c.pct)+'%"></span><span class="fh-mark" style="left:'+c.elapsedPct+'%"><i>має бути '+PCT(c.elapsedPct)+'</i></span></div>'+
- '<div class="fh-kv"><div><span>План на сьогодні</span><b>'+MLN(c.planToDate)+'</b></div><div><span>Сьогодні, факт</span><b>'+MLN(a.today)+'</b><small>з '+MLN(c.todayPlan)+' на день</small></div><div><span>Потрібно в день до кінця місяця</span><b>'+MLN(c.perDay)+'</b><small>'+(MDAYS-TODAY+1)+' дн. залишилось</small></div><div><span>Прогноз</span><b>'+MLN(c.forecast)+'</b><small>'+PCT(c.fcPct)+' плану</small></div></div></section>';
+ '<div class="fh-kv"><div><span>'+(Object.keys(SRD).length?'План на '+FDAY+' '+MONTH:'План на сьогодні')+'</span><b>'+MLN(c.planToDate)+'</b></div><div><span>'+(Object.keys(SRD).length?'Факт за '+FDAY+' '+MONTH:'Сьогодні, факт')+'</span><b>'+MLN(a.today)+'</b><small>з '+MLN(c.todayPlan)+' на день</small></div><div><span>Потрібно в день до кінця місяця</span><b>'+MLN(c.perDay)+'</b><small>'+(MDAYS-(Object.keys(SRD).length?FDAY:TODAY-1))+' дн. залишилось</small></div><div><span>Прогноз</span><b>'+MLN(c.forecast)+'</b><small>'+PCT(c.fcPct)+' плану</small></div></div></section>';
 }
+
+/* ---- KPI і заробіток (з 1С) ---- */
+const kpiCls=v=>v==null?'n':v>=90?'g':v>=80?'a':'r';
+function catCell(c,k){const pl=c&&c[k]?c[k][0]||0:0,fa=c&&c[k]?c[k][1]||0:0,p=pl?fa/pl*100:0,pace=FDAY/MDAYS*100,cl=!pl?'n':p>=pace?'g':p>=pace*.9?'a':'r';return '<td class="kcv"><b class="nv-'+cl+'">'+(pl?PCT(p):'—')+'</b><small>'+(fa?MLN(fa):'')+'</small></td>'}
+function kpiPanel(list){const R=list.map(st=>({st,r:SRD[st.id]})).filter(x=>x.r);if(!R.length)return '';
+ const head='<th scope="col">KPI</th><th scope="col">Заробіток</th>'+Object.keys(CATN).map(k=>'<th scope="col">'+CATN[k]+'<small>'+CATW[k]+'%</small></th>').join('');
+ if(list.length===1){const{st,r}=R[0],qv=Object.keys(CATN).map(k=>'<div class="kq"><span>'+CATN[k]+'</span><b>'+(r.cat[k][3]!=null?(Math.round(r.cat[k][3]*10)/10+'').replace('.',','):'—')+'<small> / '+CATW[k]+'</small></b><i style="width:'+Math.min(100,(r.cat[k][3]||0)/CATW[k]*100)+'%"></i></div>').join('');
+  const dir=r.dk!=null?'<div class="kd"><div class="kd-top"><div><span class="kd-l">Директор · '+esc(r.dir||'')+'</span><div class="kd-v"><b style="font-size:15px">Як складається KPI директора</b>'+(r.dgr?'<span class="chip">'+esc(r.dgr)+'</span>':'')+'</div></div></div><div class="kq-grid">'+qv+'</div><div class="legend" style="padding:8px 0 0"><span>KPI = сума Квп за категоріями (макс. 30 + 25 + 25 + 20 = 100). Дані 1С за 1–'+FDAY+' '+MONTH+'.</span></div></div>':'';
+  const hasPl=x=>Object.keys(CATN).some(k=>x.cat&&x.cat[k]&&(x.cat[k][0]||0)>0),all0=(r.sellers||[]).filter(x=>x.kpi!=null||x.bonus!=null),wp=all0.filter(hasPl),sel=(wp.length?wp:all0).sort((a,b)=>(b.kpi||0)-(a.kpi||0)||(b.bonus||0)-(a.bonus||0)),oth=wp.length?all0.length-wp.length:0;
+  const tbl=sel.length?'<div class="scroll"><table class="kt"><thead><tr><th scope="col">Продавець</th>'+head+'</tr></thead><tbody>'+sel.map(x=>'<tr><th scope="row"><b>'+esc(x.name)+'</b>'+(x.grade?'<small>'+esc(x.grade)+'</small>':'')+'</th><td class="kcv"><b class="nv-'+kpiCls(x.kpi)+'">'+(x.kpi!=null?PCT(x.kpi):'—')+'</b></td><td class="kcv"><b>'+(x.bonus!=null?UAH(x.bonus):'—')+'</b></td>'+Object.keys(CATN).map(k=>catCell(x.cat,k)).join('')+'</tr>').join('')+'</tbody></table></div>'+(oth?'<div class="legend" style="padding:8px 0 0"><span>Ще '+oth+' співробітників без плану в цьому місяці приховано.</span></div>':''):'<div class="gn-empty">Немає даних по продавцях у вивантаженні «ПК».</div>';
+  return panel('KPI і заробіток · '+esc(st.name),'<div class="kp-body">'+dir+'<h4 class="sf-h" style="margin-top:14px">Продавці · KPI, заробіток і виконання категорій</h4>'+tbl+'</div>')}
+ const sk=(S.ktSort||'kpi').replace('-asc',''),asc=/-asc$/.test(S.ktSort||''),plT=r=>Object.keys(CATN).reduce((x,k)=>x+(r.cat[k][0]||0),0);
+ const val=x=>sk==='kpi'?(x.r.dk??-1):sk==='bonus'?(x.r.db??-1):sk==='to'?(x.r.to||0)/(plT(x.r)||1):(x.r.cat[sk][0]?x.r.cat[sk][1]/x.r.cat[sk][0]:-1);
+ const rows=R.slice().sort((a,b)=>asc?val(a)-val(b):val(b)-val(a)),kAvg=rows.filter(x=>x.r.dk!=null),bSum=rows.reduce((a,x)=>a+(x.r.db||0),0);
+ const tot=Object.keys(CATN).reduce((o,k)=>{o[k]=[0,0];rows.forEach(x=>{o[k][0]+=x.r.cat[k][0]||0;o[k][1]+=x.r.cat[k][1]||0});return o},{}),toT=rows.reduce((a,x)=>a+(x.r.to||0),0),plA=rows.reduce((a,x)=>a+plT(x.r),0);
+ const H=(k,l,sub)=>'<th scope="col"><button class="kt-s'+(sk===k?' on':'')+'" data-a="ktSort" data-v="'+k+'">'+l+(sk===k?(asc?' ▲':' ▼'):'')+(sub?'<small>'+sub+'</small>':'')+'</button></th>';
+ const toCell=(to,pl)=>{const p=pl?to/pl*100:0,pace=FDAY/MDAYS*100,cl=!pl?'n':p>=pace?'g':p>=pace*.9?'a':'r';return '<td class="kcv"><b class="nv-'+cl+'">'+(pl?PCT(p):'—')+'</b><small>'+MLN(to)+'</small></td>'};
+ const body='<div class="scroll"><table class="kt"><thead><tr><th scope="col">ТТ · директор</th>'+H('kpi','KPI')+H('bonus','Заробіток')+H('to','ТО','усього')+Object.keys(CATN).map(k=>H(k,CATN[k],CATW[k]+'%')).join('')+'</tr></thead><tbody><tr class="kt-tot"><th scope="row"><b>Разом · '+rows.length+' ТТ</b></th><td class="kcv"><b class="nv-'+kpiCls(kAvg.length?kAvg.reduce((a,x)=>a+x.r.dk,0)/kAvg.length:null)+'">'+(kAvg.length?PCT(kAvg.reduce((a,x)=>a+x.r.dk,0)/kAvg.length):'—')+'</b><small>середній</small></td><td class="kcv"><b>'+UAH(bSum)+'</b><small>сума</small></td>'+toCell(toT,plA)+Object.keys(CATN).map(k=>catCell(tot,k)).join('')+'</tr>'+
+  rows.map(({st,r})=>'<tr data-finpick="'+st.id+'" tabindex="0"><th scope="row"><b>'+esc(st.name)+'</b><small>'+esc((r.dir||'').split(' ').slice(0,2).join(' '))+(S.role==='lead'?' · '+esc(st.tu):'')+'</small></th><td class="kcv"><b class="nv-'+kpiCls(r.dk)+'">'+(r.dk!=null?PCT(r.dk):'—')+'</b>'+(r.dgr?'<small>'+esc(r.dgr)+'</small>':'')+'</td><td class="kcv"><b>'+(r.db!=null?UAH(r.db):'—')+'</b></td>'+toCell(r.to||0,plT(r))+Object.keys(CATN).map(k=>catCell(r.cat,k)).join('')+'</tr>').join('')+'</tbody></table></div><p class="ft-note">% — виконання плану, під ним факт у ₴. Колір — від темпу '+PCT(FDAY/MDAYS*100)+' на '+FDAY+' '+MONTH+'. Клацніть заголовок — сортування, рядок — показники ТТ.</p>';
+ return panel('KPI, заробіток і категорії по ТТ',body)}
+
+/* ---- графік по днях: тиждень / місяць-календар / аналіз дня ---- */
+const DLAST=()=>Object.keys(SRD).length?FDAY:TODAY;
+function chWi(){const n=FWEEKS.length;let i=S.chWk;if(i==null||i>=n){i=FWEEKS.findIndex(w=>w.from<=DLAST()&&w.to>=DLAST());if(i<0)i=n-1}return i}
+function unitL(v){return v>=1e6?{n:(v/1e6).toFixed(2).replace('.',','),u:'млн ₴'}:{n:String(Math.round(v/1e3)),u:'тис ₴'}}
+function chCtl(){const v=S.chView||'Тиждень',wi=chWi();return '<div class="fch-ctl">'+seg(['Тиждень','Місяць'],v,'chView')+(v==='Тиждень'?'<div class="fwk-nav">'+FWEEKS.map((w,i)=>'<button class="'+(i===wi?'on':'')+'" data-a="chWk" data-v="'+i+'">Тиж. '+w.w+'<small>'+w.from+'–'+w.to+'</small></button>').join('')+'</div>':'')+'</div>'}
+function calGrid(vals,cellF){const off=dow(1),cells=[];for(let i=0;i<off;i++)cells.push('<div class="cal-c emp"></div>');for(let d=1;d<=MDAYS;d++)cells.push(cellF(d,vals[d-1]));
+ return '<div class="cal"><div class="cal-h">'+WDS.map((w,i)=>'<span class="'+(i>=5?'we':'')+'">'+w+'</span>').join('')+'</div><div class="cal-g">'+cells.join('')+'</div></div>'}
+function dayModal(d){const a=CHA[S.chLast];if(!a)return;const dp=a.plan/MDAYS,v=a.days[d-1]||0,cum=a.days.slice(0,d).reduce((x,y)=>x+y,0),pc=dp*d,has=d<=DLAST();
+ const st=!has?'plan':v>=dp?'ok':v>=dp*.9?'wip':'bad';
+ open(mhead('Аналіз дня · '+d+' '+MONTH,WDF[dow(d)]+(has?'':' · даних ще немає'))+'<div class="mb"><div class="dm-grid"><div class="dm st-'+st+'"><span>Факт за день</span><b>'+(has?UAH(v):'—')+'</b><small>'+(has?PCT(v/dp*100)+' денного плану':'')+'</small></div><div class="dm"><span>План на день</span><b>'+UAH(dp)+'</b><small>план місяця / '+MDAYS+' дн.</small></div><div class="dm st-'+(has?(v>=dp?'ok':'bad'):'plan')+'"><span>Відхилення</span><b>'+(has?(v>=dp?'+':'−')+UAH(Math.abs(v-dp)):'—')+'</b><small>за день</small></div><div class="dm st-'+(has?(cum>=pc?'ok':cum>=pc*.93?'wip':'bad'):'plan')+'"><span>Наростом з 1 '+MONTH+'</span><b>'+(has?UAH(cum):'—')+'</b><small>план '+UAH(pc)+(has?' · '+PCT(cum/pc*100):'')+'</small></div></div>'+(has&&Object.keys(SRD).length&&!(window.__P&&window.__P.hist&&window.__P.hist[d]&&window.__P.hist[d-1])?'<p class="m" style="margin:10px 0 0">Розподіл по днях — оцінка з місячного факту 1С. Точні дані по кожному дню з’являтимуться з щоденних вивантажень.</p>':'')+'<div class="acts"><button class="btn sec" data-a="chDay" data-v="'+Math.max(1,d-1)+'">← '+Math.max(1,d-1)+'</button><button class="btn sec" data-a="chDay" data-v="'+Math.min(MDAYS,d+1)+'">'+Math.min(MDAYS,d+1)+' →</button><button class="btn pri" data-a="close">Закрити</button></div></div>')}
 /* ---- тиждень до тижня ---- */
-const FWEEKS=(()=>{const r=[];let st=1;for(let d=1;d<=TODAY;d++){if(d===TODAY||dow(d)===6){r.push({w:49+r.length,from:st,to:d});st=d+1}}return r})();
+const FWEEKS=(()=>{const r=[],LD=Object.keys(SRD).length?FDAY:TODAY;let st=1;for(let d=1;d<=LD;d++){if(d===LD||dow(d)===6){r.push({w:49+r.length,from:st,to:d});st=d+1}}return r})();
 const hsh=(str)=>{let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return((h>>>0)%1000)/1000};
 const FWC={};
 function finWeeksStore(sid){return finWeeksOf(sid,FIN[sid])}
@@ -784,7 +905,7 @@ function sellerWeeks(sid,pid){const sf=sellerFin(sid,pid),W=finWeeksOf(sid+'|'+p
 function wowTable(W){const n=W.length,TG={'Виконання плану':100,'Частка послуг':TGT.serv,'Частка аксесуарів':TGT.acc,'Послуги Б/В':TGT.buServ,'Середній чек':TGT.avg,'Конверсія':TGT.conv,'Розстрочка / кредит':TGT.rass};
  const lv=(m,v,up)=>{const t=TG[m.l];if(t!=null)return v>=t?'g':v>=t*.9?'a':'r';return up==null?'n':up?'g':'r'};
  return '<div class="pv-wrap pv1w"><table class="pv pv1"><thead><tr><th scope="col" class="tt">Показник</th>'+W.map((w,i)=>'<th scope="col" class="wh'+(i===n-1?' cur':'')+'">Тиждень '+w.w+' <small>'+w.from+'–'+w.to+' груд</small></th>').join('')+'<th scope="col" class="wh wdl">Δ т/т</th></tr></thead><tbody>'+
- WM.map((m,k)=>{const dd=wDelta(m,W);return '<tr class="'+(k%2?'odd':'')+'" style="--cc:'+WCOL[k]+'"><th scope="row" class="tt cat"><span class="cdot"></span>'+m.l+'</th>'+W.map((w,i)=>{const v=m.v(w),up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td class="wv'+(i===n-1?' cur':'')+'"><span class="nv nv-'+lv(m,v,up)+'">'+m.f(v)+'</span>'+(up==null?'':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'}).join('')+'<td class="wdl"><span class="wd '+(dd.d>=0?'up':'dn')+'">'+dd.txt+'</span></td></tr>'}).join('')+'</tbody></table></div>'}
+ WM.map((m,k)=>{const dd=wDelta(m,W);return '<tr class="'+(k%2?'odd':'')+'" style="--cc:'+WCOL[k]+'"><th scope="row" class="tt cat"><span class="cdot"></span>'+m.l+'</th>'+W.map((w,i)=>{const v=m.v(w),up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td class="wv'+(i===n-1?' cur':'')+'"><span class="nv nv-'+lv(m,v,up)+'">'+m.f(v)+'</span>'+(up==null?'<i class="sp"></i>':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'}).join('')+'<td class="wdl"><span class="wd '+(dd.d>=0?'up':'dn')+'">'+dd.txt+'</span></td></tr>'}).join('')+'</tbody></table></div>'}
 function openSellerFin(key){const[sid,pid]=key.split('|'),a=sellerFin(sid,pid);if(!a)return;const c=finCalc(a),W=sellerWeeks(sid,pid),st=store(sid);
  const keep=WOWL;WOWL=W;const tiles=finTiles(a,c,false);WOWL=keep;
  const all=[];STORES.forEach(s2=>FIN[s2.id].sellers.forEach(x=>all.push(x)));const inStore=[...FIN[sid].sellers].sort((x,y)=>y.fact-x.fact),rs=inStore.findIndex(x=>x.id===pid)+1,mine=S.role==='lead'?all:(S.role==='tu'?MINE:[st]).flatMap(s2=>FIN[s2.id].sellers),rr=[...mine].sort((x,y)=>y.fact-x.fact).findIndex(x=>x.id===pid)+1;
@@ -809,9 +930,9 @@ const WM=[
 function wDelta(m,W){const n=W.length;if(n<2)return null;const a=W[n-1],b=W[n-2];let d;if(m.t==='pp')d=m.v(a)-m.v(b);else if(m.t==='sum'||(m.t==='rel'&&!m.k))d=b.same?(m.v(a)/(m.k||m.t==='rel'&&!m.k?1:1))/(m.v(b)*(m.t==='rel'?b.same*b.eff/a.eff:b.same))*100-100:(m.v(a)/a.eff)/(m.v(b)/b.eff)*100-100;else d=m.v(a)/m.v(b)*100-100;return{d,txt:(d>=0?'▲ +':'▼ −')+(m.t==='pp'?PCT(Math.abs(d)).replace('%',' п.п.'):PCT(Math.abs(d)))}}
 function finWoW(list){const W=finWeeks(list),n=W.length;
  return '<div class="wow-wrap"><table class="wow pvs"><thead><tr><th scope="col">Показник</th>'+W.map((w,i)=>'<th scope="col"'+(i===n-1?' class="cur"':'')+'><b>Тиждень '+w.w+'</b><small>'+w.from+'–'+w.to+' груд'+(i===n-1?' · поточний':'')+'</small></th>').join('')+'<th scope="col" class="dl">Тиж / тиж</th></tr></thead><tbody>'+
- WM.map((m,mi)=>{const vals=W.map(m.v),dd=wDelta(m,W);return '<tr style="--cc:'+WCOL[mi]+'"><th scope="row"><span class="cdot"></span>'+m.l+'</th>'+vals.map((v,i)=>{const up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td data-l="Тиж. '+W[i].w+'"'+(i===n-1?' class="cur"':'')+'><b>'+m.f(v)+'</b>'+(up==null?'':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'}).join('')+'<td class="dl" data-l="Тиж/тиж"><span class="wd '+(dd&&dd.d>=0?'up':'dn')+'">'+(dd?dd.txt:'—')+'</span></td></tr>'}).join('')+
+ WM.map((m,mi)=>{const vals=W.map(m.v),dd=wDelta(m,W);return '<tr style="--cc:'+WCOL[mi]+'"><th scope="row"><span class="cdot"></span>'+m.l+'</th>'+vals.map((v,i)=>{const up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td data-l="Тиж. '+W[i].w+'"'+(i===n-1?' class="cur"':'')+'><b>'+m.f(v)+'</b>'+(up==null?'<i class="sp"></i>':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'}).join('')+'<td class="dl" data-l="Тиж/тиж"><span class="wd '+(dd&&dd.d>=0?'up':'dn')+'">'+(dd?dd.txt:'—')+'</span></td></tr>'}).join('')+
  '</tbody></table></div><div class="legend"><span>Поточний тиждень порівнюється з попереднім. Суми порівнюються з тими самими днями минулого тижня ('+(W[n-2]&&W[n-2].span||'')+'), бо поточний тиждень ще не закінчився; частки — у п.п. ▲ зелений — краще, ▼ червоний — гірше.</span></div>'}
-const WCAT_DEF=['Товарооборот','Виконання плану','Частка послуг','Частка аксесуарів','Сума Б/В','Середній чек','Конверсія'];
+const WCAT_DEF=['Товарооборот','Виконання плану','Частка послуг','Сума послуг','Частка аксесуарів','Сума аксесуарів','Сума Б/В','Середній чек','Конверсія'];
 const WCOL=['#ff9f4d','#4da3ff','#2fd47a','#b57cff','#ffbb3d','#3dd6d0','#ff6b9a','#9aa7ff','#7fd36b','#ff8a65','#64b5f6','#f06292','#aed581'];
 function finWoWStores(list,big){const cats=WM.filter(m=>(S.wowCats||WCAT_DEF).includes(m.l)),W0=finWeeks(list),n=W0.length;
  const fsz=S.pvFs||'M',chips=(big?'<div class="pv-tb"><div class="pv-fs" role="group" aria-label="Розмір шрифту"><button data-a="pvFs" data-v="-" aria-label="Менший шрифт">A−</button><span>'+{S:'Дрібний',M:'Середній',L:'Великий'}[fsz]+'</span><button data-a="pvFs" data-v="+" aria-label="Більший шрифт">A+</button></div>':'')+((()=>{const sel=S.wowCats||WCAT_DEF;return '<div class="pvf"><button class="pvf-b'+(S.pvFilt?' on':'')+'" data-a="pvFilt" aria-expanded="'+!!S.pvFilt+'">'+ic('filter')+'Категорії <b>'+sel.length+' / '+WM.length+'</b><span class="cv">▾</span></button>'+
@@ -819,7 +940,7 @@ function finWoWStores(list,big){const cats=WM.filter(m=>(S.wowCats||WCAT_DEF).in
  (S.pvFilt?'<div class="pvf-pop"><div class="pvf-top"><b>Що показувати в таблиці</b><span><button class="lnk" data-a="wowAll" data-v="all">Усі</button><button class="lnk" data-a="wowAll" data-v="def">Стандартні</button><button class="lnk" data-a="wowAll" data-v="none">Жодної</button></span></div><div class="pvf-list">'+WM.map((m,i)=>'<label class="pvf-i" style="--cc:'+WCOL[i]+'"><input type="checkbox" data-wc="'+m.l+'"'+(sel.includes(m.l)?' checked':'')+'><i></i>'+m.l+'</label>').join('')+'</div><button class="btn pri pvf-ok" data-a="pvFilt">Готово</button></div>':'')+'</div>'+(big?'</div>':'')})());
  const TG={'Виконання плану':100,'Частка послуг':TGT.serv,'Частка аксесуарів':TGT.acc,'Послуги Б/В':TGT.buServ,'Середній чек':TGT.avg,'Конверсія':TGT.conv,'Розстрочка / кредит':TGT.rass};
  const lvC=(m,v,up)=>{const t=TG[m.l];if(t!=null)return v>=t?'g':v>=t*(m.l==='Виконання плану'?.9:.9)?'a':'r';return up==null?'n':up?'g':'r'};
- const cell=(m,W,i)=>{const v=m.v(W[i]),up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td class="wv'+(i===n-1?' cur':'')+(i===0?' gs':'')+'"><span class="nv nv-'+lvC(m,v,up)+'">'+m.f(v)+'</span>'+(up==null?'':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'};
+ const cell=(m,W,i)=>{const v=m.v(W[i]),up=i?wDelta(m,W.slice(0,i+1)).d>=0:null;return '<td class="wv'+(i===n-1?' cur':'')+(i===0?' gs':'')+'"><span class="nv nv-'+lvC(m,v,up)+'">'+m.f(v)+'</span>'+(up==null?'<i class="sp"></i>':'<i class="'+(up?'up':'dn')+'">'+(up?'▲':'▼')+'</i>')+'</td>'};
  const dcell=(m,W)=>{const dd=wDelta(m,W);return '<td class="wdl"><span class="wd '+(dd.d>=0?'up':'dn')+'">'+dd.txt+'</span></td>'};
  const row=(label,sub,W,cls,attr,k)=>{const d0=wDelta(WM[0],W).d,stc=d0>=0?'ok':d0>-8?'wip':'bad';return '<tr class="'+cls+' st-'+stc+'"'+(attr||'')+'><th scope="row" class="tt"><span class="tt-in">'+(k==null?'<span class="tt-av tot">'+ic('chart')+'</span>':'<span class="tt-av" style="--h:'+((k*47+20)%360)+'">'+label.replace(/&[^;]+;/g,'').replace(/№/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()+'</span>')+'<span class="tt-tx"><b>'+label+'</b><small>'+sub+'</small></span></span></th>'+cats.map(m=>W.map((_,i)=>cell(m,W,i)).join('')+dcell(m,W)).join('')+'</tr>'};
  const srtI=(l,c)=>{const p=S.pvSort,on=p&&p.k===l&&(c==='d'?(p.col==null||p.col==='d'):p.col===c);return '<i class="srt">'+(on?(p.dir>0?'▲':'▼'):'⇅')+'</i>'};
@@ -837,17 +958,20 @@ function pvOpen(){const list=(FINSCOPE||[]).map(store);S._pvT='<div class="pvh-t
 const CHM=[{k:'to',l:'Товарооборот'},{k:'serv',l:'Частка послуг'},{k:'acc',l:'Частка аксесуарів'},{k:'bu',l:'Б/В у ТО'},{k:'buServ',l:'Послуги Б/В'},{k:'avg',l:'Середній чек'},{k:'conv',l:'Конверсія'},{k:'rass',l:'Розстрочка'}];
 const CHA={};let CHN=0;
 function dayParts(a){const key=String(Math.round(a.fact)),C=['serv','acc','bu','buServ','checks','visitors','rass'],W={};C.forEach(c=>{const w=a.days.map((v,i)=>v*(1+(hsh(key+c+i)-.5)*.5)),t=w.reduce((x,y)=>x+y,0)||1;W[c]=w.map(v=>v*a[c]/t)});return a.days.map((v,i)=>{const o={fact:v,plan:a.plan/MDAYS};C.forEach(c=>o[c]=W[c][i]);return o})}
-function finChartM(a,k,id){const m=FM.find(x=>x.k===k),P=dayParts(a),cv=o=>finCalc({...o,plan:a.plan}),val=P.map(o=>m.v(cv(o))),mx=Math.max(...val,m.t)*1.18;
- const bands=FWEEKS.map(w=>{const ds=P.slice(w.from-1,w.to),ag=ds.reduce((x,o)=>{Object.keys(o).forEach(q=>x[q]=(x[q]||0)+o[q]);return x},{}),wv=m.v(cv(ag)),st=w.to===TODAY?'wip':wv>=m.t?'ok':'bad';
+function finChartM(a,k,id){const m=FM.find(x=>x.k===k),P=dayParts(a),cv=o=>finCalc({...o,plan:a.plan}),L=DLAST(),val=P.map((o,i)=>i<L?m.v(cv(o)):0),mx=Math.max(...val.filter(isFinite),m.t)*1.18;
+ const bands=FWEEKS.filter((w,i)=>i===chWi()).map(w=>{const ds=P.slice(w.from-1,w.to),ag=ds.reduce((x,o)=>{Object.keys(o).forEach(q=>x[q]=(x[q]||0)+o[q]);return x},{}),wv=m.v(cv(ag)),st=w.to===TODAY?'wip':wv>=m.t?'ok':'bad';
   return '<div class="fwk" style="flex:'+ds.length+'"><div class="fwk-h st-'+st+'"><b>Тиждень '+w.w+'</b><span>'+m.f(wv)+' · ціль '+m.tf(m.t)+'</span></div><div class="fwk-b">'+ds.map((o,i)=>{const d=w.from+i,v=val[d-1],st2=d===TODAY?'wip':v>=m.t?'ok':'bad';
    return '<div class="fcb2" title="'+d+' '+MONTH+', '+WDS[dow(d)]+': '+m.f(v)+'"><span class="fcl">'+m.f(v).replace(' ₴','')+'</span><span class="fcv2 st-'+st2+'" style="height:'+(v/mx*100).toFixed(1)+'%"></span></div>'}).join('')+'<span class="fpl" style="bottom:'+(m.t/mx*100).toFixed(2)+'%"></span></div><div class="fwk-x">'+ds.map((o,i)=>{const d=w.from+i,v=val[d-1],dd=v-m.t;return '<div><b class="'+(dow(d)>=5?'we':'')+'">'+d+'</b><small>'+WDS[dow(d)]+'</small><i class="'+(v>=m.t?'g':d===TODAY?'a':'r')+'">'+(dd>=0?'+':'−')+(m.pp?(Math.round(Math.abs(dd)*10)/10+'').replace('.',','):Math.round(Math.abs(dd)/100)/10+'к')+'</i></div>'}).join('')+'</div></div>'}).join('');
- return '<div class="fch2-top"><span class="fpl-k"><i></i>ціль '+m.tf(m.t)+'</span><span class="m">'+m.l+' по днях</span></div><div class="fch2-scroll"><div class="fch2" style="--n:'+a.days.length+'">'+bands+'</div></div><div class="legend"><span>Під датою — відхилення від цілі'+(m.pp?' (п.п.)':' (тис ₴)')+'. Зелений — у цілі, червоний — нижче, жовтий — сьогодні (ще триває).</span></div>'}
-function finChart(a){const id='ch'+(++CHN);CHA[id]=a;const k=S.chM||'to';return '<div class="fch-wrap" id="'+id+'"><div class="fch-sw">'+CHM.map(x=>'<button class="'+(x.k===k?'on':'')+'" data-a="chM" data-v="'+x.k+'" data-ch="'+id+'">'+x.l+'</button>').join('')+'</div>'+(k==='to'?finChartTO(a):finChartM(a,k,id))+'</div>'}
-function finChartTO(a){const dp=a.plan/MDAYS,mx=Math.max(...a.days,dp)*1.18,mln=mx>=1.2e6,U=v=>mln?(v/1e6).toFixed(2).replace('.',','):Math.round(v/1e3);
- const bands=FWEEKS.map(w=>{const ds=a.days.slice(w.from-1,w.to),sum=ds.reduce((x,y)=>x+y,0),eff=w.to-w.from+(w.to===TODAY?.48:1),pp=sum/(dp*eff)*100,st=w.to===TODAY?'wip':pp>=100?'ok':'bad';
-  return '<div class="fwk" style="flex:'+ds.length+'"><div class="fwk-h st-'+st+'"><b>Тиждень '+w.w+'</b><span>'+MLN(sum)+' · '+PCT(pp)+' плану</span></div><div class="fwk-b">'+ds.map((v,i)=>{const d=w.from+i,p=d===TODAY?v/(dp*.48)*100:v/dp*100,st2=d===TODAY?'wip':v>=dp?'ok':'bad';
-   return '<div class="fcb2" title="'+d+' '+MONTH+', '+WDS[dow(d)]+': '+UAH(v)+' · '+Math.round(p)+'% денного плану"><span class="fcl">'+U(v)+'</span><span class="fcv2 st-'+st2+'" style="height:'+(v/mx*100).toFixed(1)+'%"></span></div>'}).join('')+'<span class="fpl" style="bottom:'+(dp/mx*100).toFixed(2)+'%"></span></div><div class="fwk-x">'+ds.map((v,i)=>{const d=w.from+i,p=d===TODAY?v/(dp*.48)*100:v/dp*100;return '<div><b class="'+(dow(d)>=5?'we':'')+'">'+d+'</b><small>'+WDS[dow(d)]+'</small><i class="'+(p>=100?'g':d===TODAY?'a':'r')+'">'+Math.round(p)+'%</i></div>'}).join('')+'</div></div>'}).join('');
- return '<div class="fch2-top"><span class="fpl-k"><i></i>план на день '+MLN(dp)+'</span><span class="m">Цифри над стовпчиками — '+(mln?'млн ₴':'тис ₴')+'</span></div><div class="fch2-scroll"><div class="fch2" style="--n:'+a.days.length+'">'+bands+'</div></div><div class="legend"><span>Під датою — % денного плану. Зелений — вище плану, червоний — нижче, жовтий — сьогодні (ще триває). Наведіть на стовпчик, щоб побачити точну суму.</span></div>';
+ return '<div class="fch2-top"><span class="fpl-k"><i></i>ціль '+m.tf(m.t)+'</span><span class="m">'+m.l+' по днях</span></div><div class="fch2-scroll"><div class="fch2" style="--n:1;min-width:0">'+bands+'</div></div><div class="legend"><span>Під датою — відхилення від цілі'+(m.pp?' (п.п.)':' (тис ₴)')+'. Зелений — у цілі, червоний — нижче, жовтий — сьогодні (ще триває).</span></div>'}
+function finChart(a){const id='ch'+(++CHN);CHA[id]=a;S.chLast=id;const k=S.chM||'to';return '<div class="fch-wrap" id="'+id+'"><div class="fch-sw">'+CHM.map(x=>'<button class="'+(x.k===k?'on':'')+'" data-a="chM" data-v="'+x.k+'" data-ch="'+id+'">'+x.l+'</button>').join('')+'</div>'+chCtl()+(k==='to'?finChartTO(a):finChartM(a,k,id))+'</div>'}
+function finChartTO(a){const dp=a.plan/MDAYS,L=DLAST(),view=S.chView||'Тиждень';a.exact=null;
+ if(view==='Місяць'){const tot=a.days.slice(0,L).reduce((x,y)=>x+y,0);
+  return '<div class="fch2-top"><span class="fpl-k"><i></i>план на день '+MLN(dp)+'</span><span class="m">Факт '+MLN(tot)+' за 1–'+L+' '+MONTH+'</span></div><div class="cal-wrap">'+calGrid(a.days,(d,v)=>{const has=d<=L,p=has?v/dp*100:0,st=!has?'plan':p>=100?'ok':p>=90?'wip':'bad',u=unitL(v||0);
+   return '<button class="cal-c st-'+st+(d===TODAY?' today':'')+(dow(d)>=5?' we':'')+'" data-a="chDay" data-v="'+d+'"><span class="cd">'+d+'</span>'+(has?'<b>'+u.n+'<small> '+u.u+'</small></b><i>'+Math.round(p)+'%</i>':'<small class="cn">'+(d>L&&d<=TODAY?'немає даних':'план '+unitL(dp).n+' '+unitL(dp).u)+'</small>')+'</button>'})+'</div><div class="legend"><span>% — від денного плану. Натисніть на день, щоб побачити аналіз дня.</span></div>'}
+ const w=FWEEKS[chWi()],ds=[];for(let d=w.from;d<=w.to;d++)ds.push(d);const mx=Math.max(...ds.map(d=>a.days[d-1]||0),dp)*1.2;
+ const has=d=>d<=L,sum=ds.filter(has).reduce((x,d)=>x+(a.days[d-1]||0),0),nd=ds.filter(has).length,pp=nd?sum/(dp*nd)*100:0,st=!nd?'plan':pp>=100?'ok':'bad';
+ return '<div class="fch2-top"><span class="fpl-k"><i></i>план на день '+MLN(dp)+'</span><span class="m">Тиждень '+w.w+' · '+w.from+'–'+w.to+' '+MONTH+(nd?' · <b class="nv-'+(pp>=100?'g':'r')+'">'+MLN(sum)+' · '+PCT(pp)+' плану</b>':'')+'</span></div><div class="fwk1 st-'+st+'"><div class="fwk-b">'+ds.map(d=>{const v=a.days[d-1]||0,p=v/dp*100,s2=!has(d)?'plan':v>=dp?'ok':'bad',u=unitL(v);
+   return '<button class="fcb2" data-a="chDay" data-v="'+d+'" title="'+d+' '+MONTH+', '+WDS[dow(d)]+(has(d)?': '+UAH(v)+' · '+Math.round(p)+'% денного плану':': даних ще немає')+'">'+(has(d)?'<span class="fcl">'+u.n+'<small>'+u.u+'</small></span><span class="fcv2 st-'+s2+'" style="height:'+(v/mx*100).toFixed(1)+'%"></span>':'<span class="fcl nd">—</span><span class="fcv2 nd" style="height:8%"></span>')+'</button>'}).join('')+'<span class="fpl" style="bottom:'+(dp/mx*100).toFixed(2)+'%"></span></div><div class="fwk-x">'+ds.map(d=>{const v=a.days[d-1]||0,p=v/dp*100;return '<div><b class="'+(dow(d)>=5?'we':'')+'">'+d+'</b><small>'+WDS[dow(d)]+'</small>'+(has(d)?'<i class="'+(p>=100?'g':'r')+'">'+Math.round(p)+'%</i>':'<i class="n">—</i>')+'</div>'}).join('')+'</div></div><div class="legend"><span>Над стовпчиком — факт за день у ₴, під датою — % денного плану. Натисніть на день — аналіз дня (план / факт / наростом).</span></div>';
 }
 const RKG={'Валові':[{l:'Товарооборот',s:'ТО',v:x=>x.fact,f:MLN},{l:'Виконання плану',s:'План',v:x=>x.fact/x.plan*100,f:PCT,pace:1},{l:'Сума послуг',s:'Послуги',v:x=>x.serv,f:MLN},{l:'Сума аксесуарів',s:'Аксес.',v:x=>x.acc,f:MLN},{l:'Сума Б/В',s:'Б/В',v:x=>x.bu||0,f:MLN}],
  'Фокусні':[{l:'Частка послуг',s:'Послуги',v:x=>x.serv/x.fact*100,f:PCT,t:TGT.serv},{l:'Частка аксесуарів',s:'Аксес.',v:x=>x.acc/x.fact*100,f:PCT,t:TGT.acc},{l:'Середній чек',s:'Сер. чек',v:x=>x.fact/x.checks,f:UAH,t:TGT.avg},{l:'Конверсія',s:'Конв.',v:x=>x.checks/x.visitors*100,f:PCT,t:TGT.conv},{l:'Розстрочка',s:'Розстр.',v:x=>x.rass/x.checks*100,f:PCT,t:TGT.rass}],
@@ -878,25 +1002,85 @@ function vRating(){
  const tabs='<!--ACT-->'+seg(opts,K,'rtK')+'<!--/ACT-->';
  return tabs+scopeSel+(tot>=3?'<div class="pods">'+pod+'</div>':'')+panel((K==='Рейтинг ТТ'?'Рейтинг торгових точок':K==='Рейтинг ПК'?'Рейтинг продавців-консультантів':'Рейтинг директорів')+' · '+scope+' · '+tot,finRank(rows,lim)+(tot>lim?'<button class="btn sec" style="margin:12px 0 0;width:100%" data-a="finAll">Показати всіх ('+tot+')</button>':''));
 }
+function finTop(a,c,title,list){const st=lvl3(c.pct/c.elapsedPct*100,100,93),R=list.map(x=>SRD[x.id]).filter(Boolean),K=R.filter(r=>r.dk!=null),kav=K.length?K.reduce((x,r)=>x+r.dk,0)/K.length:null,bs=R.reduce((x,r)=>x+(r.db||0),0),one=list.length===1&&R[0];
+ const ks=one?(R[0].dk!=null?'<div class="ftp-k"><small>KPI директора</small><b class="nv-'+kpiCls(R[0].dk)+'">'+PCT(R[0].dk)+'</b></div>':'')+(R[0].db!=null?'<div class="ftp-k"><small>Заробіток директора</small><b>'+UAH(R[0].db)+'</b></div>':''):(kav!=null?'<div class="ftp-k"><small>Середній KPI директорів</small><b class="nv-'+kpiCls(kav)+'">'+PCT(kav)+'</b></div>':'')+(bs?'<div class="ftp-k"><small>Заробіток директорів</small><b>'+UAH(bs)+'</b></div>':'');
+ return '<section class="ftp st-'+st+'"><div class="ftp-m"><span class="ftp-l">'+ic('target')+title+'</span><div class="ftp-v"><b>'+MLN(a.fact)+'</b><span>з '+MLN(a.plan)+'</span></div><div class="ftp-bar"><span class="fh-fill" style="width:'+Math.min(100,c.pct)+'%"></span><span class="fh-mark" style="left:'+Math.min(100,c.elapsedPct)+'%"></span></div><div class="ftp-s"><b class="nv-'+(st==='ok'?'g':st==='wip'?'a':'r')+'">'+PCT(c.pct)+'</b> виконано · має бути '+PCT(c.elapsedPct)+' · '+(c.dev>=0?'випереджаємо на ':'відстаємо на ')+MLN(Math.abs(c.dev))+'</div></div><div class="ftp-k"><small>Прогноз на місяць</small><b class="nv-'+(c.fcPct>=100?'g':c.fcPct>=90?'a':'r')+'">'+PCT(c.fcPct)+'</b><span>'+MLN(c.forecast)+'</span></div>'+ks+'</section>'}
+function finOverview(a,c,list){const real=list.every(x=>FIN[x.id].real),pace=FDAY/MDAYS*100,T=[];
+ if(real){const C={};list.forEach(x=>{const cat=FIN[x.id].cat;Object.keys(CATN).forEach(k=>{C[k]=C[k]||[0,0];C[k][0]+=cat[k][0]||0;C[k][1]+=cat[k][1]||0})});
+  Object.keys(CATN).forEach(k=>{const[pl,fa]=C[k],p=pl?fa/pl*100:0,st=lvl3(p/pace*100,100,90);T.push('<button class="ft st-'+st+'" data-a="finTab" data-v="'+(list.length>1?'По ТТ':'По ПК')+'"><span class="ft-l">'+CATN[k]+'<small>вага KPI '+CATW[k]+'%</small></span><b>'+PCT(p)+'</b><span class="ft-bar"><i style="width:'+Math.min(100,p)+'%"></i><em style="left:'+pace+'%"></em></span><span class="ft-s">'+MLN(fa)+' з '+MLN(pl)+'</span></button>')})}
+ [['avg','money'],['conv','users'],['rass','cal'],['bu','shop']].forEach(([k])=>{const m=FM.find(x=>x.k===k),v=m.v(c),st=v>=m.t?'ok':v>=m.t*.9?'wip':'bad';T.push('<button class="ft st-'+st+'" data-fm="'+k+'"><span class="ft-l">'+({rass:'Розстрочка',bu:'Сума Б/В',avg:'Середній чек',conv:'Конверсія'}[k]||m.l)+'<small>ціль '+m.tf(m.t)+'</small></span><b>'+(m.big?m.big(a):m.f(v))+'</b><span class="ft-bar"><i style="width:'+Math.max(4,Math.min(100,v/m.t*100))+'%"></i></span><span class="ft-s">'+m.sub(a,c)+'</span></button>')});
+ return '<div class="ft-grid">'+T.join('')+'</div><p class="ft-note">'+(real?'Категорії — % виконання плану; риска — темп на '+FDAY+' '+MONTH+' ('+PCT(pace)+'). ':'')+'Натисніть на плитку — деталі по '+(list.length>1?'ТТ':'продавцях')+'.</p>'}
+
+/* ---- Виконання плану (макет: шкали / список) ---- */
+const VPI={main:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg>',
+ serv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+ acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5"/></svg>',
+ tech:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M8 6h.01M11 6h.01"/></svg>',
+ avg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ conv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg>',
+ rass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>',
+ bu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>',
+ head:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 20V12M12 20V5M18 20v-6"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>'};
+const pctT=v=>{const r=Math.round(v*10)/10;return (r%1?r.toFixed(1).replace('.',','):String(Math.round(r)))};
+function vpGauge(p){const R=64,C=2*Math.PI*R,L=C*.75,f=Math.max(0,Math.min(1,p/100)),a=(135+270*f)*Math.PI/180,kx=80+R*Math.cos(a),ky=80+R*Math.sin(a);let t='';
+ for(let i=0;i<=20;i++){const g=(135+270*i/20)*Math.PI/180,r1=50,r2=i%5?47:45;t+='<line x1="'+(80+r1*Math.cos(g)).toFixed(1)+'" y1="'+(80+r1*Math.sin(g)).toFixed(1)+'" x2="'+(80+r2*Math.cos(g)).toFixed(1)+'" y2="'+(80+r2*Math.sin(g)).toFixed(1)+'"/>'}
+ return '<svg class="vpg-svg" viewBox="0 0 160 140" aria-hidden="true"><defs><linearGradient id="vpgG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f26a10"/><stop offset="1" stop-color="#ffa64d"/></linearGradient></defs><circle cx="80" cy="80" r="'+R+'" class="vpg-tr" stroke-dasharray="'+L.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 80 80)"/><circle cx="80" cy="80" r="'+R+'" class="vpg-fg" stroke-dasharray="'+(L*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 80 80)"/><g class="vpg-tk">'+t+'</g>'+(f>0?'<circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="6" class="vpg-kn"/>':'')+'</svg>'}
+function vpBlock(a,c,list){const real=list.every(x=>FIN[x.id]&&FIN[x.id].real),view=S.vpView||(()=>{try{return localStorage.getItem('vp-view')}catch(e){return null}})()||'grid';
+ const C={};if(real)list.forEach(x=>{const cat=FIN[x.id].cat;Object.keys(CATN).forEach(k=>{C[k]=C[k]||[0,0];C[k][0]+=cat[k][0]||0;C[k][1]+=cat[k][1]||0})});
+ const ks=Object.keys(CATN);
+ const grid='<div class="vpg">'+ks.map(k=>{const[pl,fa]=C[k]||[0,0],p=pl?fa/pl*100:0;return '<div class="vpg-c"><div class="vpg-n"><i>'+VPI[k]+'</i>'+CATN[k]+'</div><div class="vpg-w">'+vpGauge(p)+'<div class="vpg-in"><b>'+pctT(p)+'<small>%</small></b><span>Факт</span><strong>'+UAH(fa)+'</strong></div></div><div class="vpg-kv"><span>План</span><b>'+UAH(pl)+'</b><span>До плану</span><b>'+UAH(Math.max(0,pl-fa))+'</b></div></div>'}).join('')+'</div>';
+ const lst='<div class="vpl">'+ks.map(k=>{const[pl,fa]=C[k]||[0,0],p=pl?fa/pl*100:0;return '<div class="vpl-r"><div class="vpl-t"><span class="vpg-n"><i>'+VPI[k]+'</i>'+CATN[k]+'</span><span class="vpl-b"><i style="width:'+Math.min(100,p)+'%"></i></span><b>'+pctT(p)+'<small>%</small></b></div><div class="vpl-kv"><div><span>Факт</span><b>'+UAH(fa)+'</b></div><div><span>План</span><b>'+UAH(pl)+'</b></div><div><span>До плану</span><b>'+UAH(Math.max(0,pl-fa))+'</b></div></div></div>'}).join('')+'</div>';
+ const mcard=k=>{const m=FM.find(x=>x.k===k),v=m.v(c),ok=v>=m.t,isU=m.f===UAH,d=v-m.t,sum=k==='serv'?MLN(a.serv):k==='acc'?MLN(a.acc):k==='bu'?MLN(a.bu):k==='avg'?nf.format(a.checks)+' чеків':k==='conv'?nf.format(a.visitors)+' відвідувачів':k==='rass'?nf.format(a.rass)+' чеків':'';
+  const nm={serv:'Доля послуг',acc:'Доля аксесуарів',avg:'Середній чек',conv:'Конверсія',rass:'Розстрочка',bu:'Доля Б/В'}[k];
+  return '<button class="vpm '+(ok?'ok':'bad')+'" data-fm="'+k+'"><div class="vpm-h"><span class="vpg-n"><i>'+VPI[k]+'</i>'+nm+'</span><span class="vpm-p">'+(ok?VPI.ok+'У цілі':'Нижче цілі')+'</span></div><div class="vpm-main"><b>'+(isU?UAH(v):pctT(v)+'<small>%</small>')+'</b><span>'+sum+'</span></div><div class="vpm-kv"><div><span>Ціль</span><b>'+m.tf(m.t)+'</b></div><div><span>'+(ok?'Понад ціль':'До цілі')+'</span><b class="'+(ok?'g':'r')+'">'+(ok?'+':'−')+(isU?UAH(Math.abs(d)):pctT(Math.abs(d))+' п.п.')+'</b></div></div></button>'};
+ return '<section class="vp"><div class="vp-h"><span class="vp-ic">'+VPI.head+'</span><h2>Виконання плану</h2><div class="vp-sw" role="group" aria-label="Вигляд"><button class="'+(view==='grid'?'on':'')+'" data-a="vpView" data-v="grid" aria-label="Шкали">'+VPI.grid+'</button><button class="'+(view==='list'?'on':'')+'" data-a="vpView" data-v="list" aria-label="Список">'+VPI.list+'</button></div></div>'+(real?(view==='list'?lst:grid):'<div class="gn-empty">Немає даних 1С по категоріях.</div>')+'<div class="vpm-g">'+['serv','acc','avg','conv','rass','bu'].map(mcard).join('')+'</div><p class="ft-note" style="padding:8px 2px 0">Дані 1С за 1–'+FDAY+' '+MONTH+'. Темп на сьогодні — '+PCT(FDAY/MDAYS*100)+' плану.</p></section>'}
 function vFin(){
- let list,title,scopeSel='',rankRows,rankTitle;
+ let list,title,scopeSel='';
  if(S.role==='store'){list=[store(S.me)];title=store(S.me).name}
  else if(S.role==='tu'){list=S.sel==='all'?MINE:[store(S.sel)];title=S.sel==='all'?TUREG():store(S.sel).name;}
- else{const regs=[...new Set(STORES.map(s=>s.region))],F=S.finReg||'Уся мережа';list=F==='Уся мережа'?STORES:STORES.filter(s=>s.region===F);title=F==='Уся мережа'?'Мережа · '+STORES.length+' магазинів':'Регіон '+F;scopeSel='<div class="ptools" style="margin-bottom:16px">'+seg(['Уся мережа',...regs],F,'finReg')+'</div>'}
+ else{const regs=[...new Set(STORES.map(s=>s.region))],F=S.finReg||'Уся мережа';list=F==='Уся мережа'?STORES:STORES.filter(s=>s.region===F);title=F==='Уся мережа'?'Мережа · '+STORES.length+' магазинів':F;scopeSel='<div class="ptools" style="margin-bottom:12px">'+seg(['Уся мережа',...regs],F,'finReg')+'</div>'}
  const a=finAgg(list),c=finCalc(a);FINSCOPE=list.map(x=>x.id);WOWL=finWeeks(list);
- if(list.length===1){const sid=list[0].id;rankRows=FIN[sid].sellers.map(x=>({...x,pid:sid+'|'+x.id,sub:x.role+' · план '+MLN(x.plan)}));rankTitle='Рейтинг продавців · '+esc(list[0].name)}
- else{rankRows=list.map(s=>({...finAgg([s]),name:s.name,sid:s.id,sub:s.city+(S.role==='lead'?' · '+s.tu:'')}));rankTitle='Рейтинг магазинів'}
- let rankBody=finRank(rankRows);
- if(S.role==='lead'){const K=S.finRk||'Магазини',scope=list.length===STORES.length?'по всій мережі':'· регіон '+(S.finReg);
-  if(K==='Директори'){const rows=list.map(st=>{const d=STAFF[st.id].find(p=>p.role==='Директор');return d?{...finAgg([st]),name:d.name,pid:st.id+'|'+d.id,sub:'Директор · '+st.name+', '+st.city}:null}).filter(Boolean);rankTitle='Рейтинг директорів '+scope;rankBody=finRank(rows)}
-  else if(K==='Продавці'){let rows=[];list.forEach(st=>FIN[st.id].sellers.forEach(x=>rows.push({...x,pid:st.id+'|'+x.id,sub:x.role+' · '+st.name+', '+st.city})));const tot=rows.length,lim=S.finAll?tot:30;rankTitle='Рейтинг усіх продавців '+scope+' · '+tot+' осіб';rankBody=finRank(rows,lim)+(tot>lim?'<button class="btn sec" style="margin-top:12px;width:100%" data-a="finAll">Показати всіх ('+tot+')</button>':'')}
-  else rankTitle='Рейтинг магазинів '+scope;
-  rankBody='<div class="tabs" style="margin-bottom:10px">'+seg(['Магазини','Директори','Продавці'],K,'finRk')+'</div>'+rankBody}
- const realL=list.every(x=>FIN[x.id].real);return scopeSel+finHero(a,c,esc(title))+(realL?panel('Категорії · план / факт',catBlock(list.map(x=>FIN[x.id].cat)))+'<div style="height:16px"></div>':'')+finTiles(a,c,true)+'<div style="height:16px"></div>'+panel(list.length>1?'Тиждень до тижня по торгових точках':'Тиждень до тижня · '+esc(title),finWoWStores(list),'<button class="btn sec pvx" data-a="pvOpen">'+ic('expand')+'Розгорнути</button>')+'<div style="height:16px"></div>'+panel('Показники по днях і тижнях',finChart(a))+'<div class="foot" style="text-align:left">Демо-цифри. Цілі: послуги '+PCT(TGT.serv)+', аксесуари '+TGT.acc+'%, послуги Б/В '+TGT.buServ+'% — змінюються в налаштуваннях. Нові показники додаються блоками.</div>';
+ const multi=list.length>1,tabs=['Огляд',multi?'По ТТ':'По ПК','По днях','Тиждень до тижня'];let tab=S.finTab||'Огляд';if(tab==='По ТТ'&&!multi)tab='По ПК';if(tab==='По ПК'&&multi)tab='По ТТ';
+ let body='';
+ if(tab==='Огляд')body=vpBlock(a,c,list);
+ else if(tab==='По ТТ'||tab==='По ПК'){const realL=list.every(x=>FIN[x.id].real);body=realL?kpiPanel(list):panel(tab,'<div class="gn-empty">Немає даних 1С для цієї ТТ.</div>')}
+ else if(tab==='По днях')body=panel('Показники по днях',finChart(a));
+ else body=panel(multi?'Тиждень до тижня по ТТ':'Тиждень до тижня · '+esc(title),finWoWStores(list),'<button class="btn sec pvx" data-a="pvOpen">'+ic('expand')+'Розгорнути</button>');
+ return scopeSel+finTop(a,c,esc(title),list)+'<div class="fin-tabs">'+seg(tabs,tab,'finTab')+'</div>'+body;
 }
 
 /* ================= ОТРИСОВКА ================= */
 const app=document.getElementById('app'),modal=document.getElementById('modal');
+
+/* ================= ГРАФІК НАВЧАНЬ (з таблиці відділу навчання) ================= */
+let GNEV=null,GNSRC='';
+const gp2=n=>String(n).padStart(2,'0'),gnD=d=>d.getFullYear()+'-'+gp2(d.getMonth()+1)+'-'+gp2(d.getDate());
+const gnT=()=>gnD(new Date()),gnAdd=(n)=>gnD(new Date(Date.now()+n*864e5));
+const GNWD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'],GNM=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'];
+function gnDay(iso){const t=gnT();if(iso===t)return 'Сьогодні';if(iso===gnAdd(1))return 'Завтра';const d=new Date(iso+'T12:00');return GNWD[d.getDay()]+', '+d.getDate()+' '+GNM[d.getMonth()]}
+function gnSet(ev,src){GNEV=(ev||[]).filter(e=>e&&e.date&&e.title).sort((a,b)=>(a.date+(a.start||'99')).localeCompare(b.date+(b.start||'99')));GNSRC=src||'';}
+function gnUpcoming(days){const t=gnT(),to=gnAdd(days);return (GNEV||[]).filter(e=>(e.end_date||e.date)>=t&&e.date<=to)}
+function gnRow(e){const t=gnT(),act=e.kind==='Тест'&&e.date<=t&&(e.end_date||e.date)>=t,kpi=e.imp>=3;
+ const when=e.kind==='Тест'?(act?'Триває · до '+gnDay(e.end_date).toLowerCase():'Старт '+gnDay(e.date).toLowerCase()+(e.end_date&&e.end_date!==e.date?' · до '+gnDay(e.end_date).toLowerCase():'')):gnDay(e.date)+(e.start?' · '+e.start+(e.end?'–'+e.end:''):'');
+ const k={'Тест':'b','Тренінг':'o','Вебінар':'','Радіошоу':'','Атестація':'r'}[e.kind]||'';
+ return '<div class="gn-r'+(kpi?' kpi':'')+(act||e.date===t?' now':'')+'"><div class="gn-w"><b>'+esc(when)+'</b></div><div class="gn-t"><span class="gn-tags">'+chip(e.kind,k)+(kpi?chip('Впливає на KPI','r'):'')+(e.star?chip('★ Важливо','a'):'')+'</span><b>'+esc(e.title)+'</b>'+(e.aud||e.dur||e.trainer?'<small>'+esc([e.aud,e.dur,e.trainer].filter(Boolean).join(' · '))+'</small>':'')+'</div>'+(e.link?'<a class="gn-l" href="'+esc(e.link)+'" target="_blank" rel="noopener">Підключитись</a>':'')+'</div>'}
+function gnPanel(){if(GNEV===null)return panel('Графік навчань','<div class="gn-empty">Завантажую графік…</div>');
+ const L=gnUpcoming(14),act=L.filter(e=>e.kind==='Тест'),tr=L.filter(e=>e.kind!=='Тест'),next=(GNEV||[]).find(e=>(e.end_date||e.date)>gnAdd(14));
+ return panel('Графік навчань · найближчі 14 днів',(L.length?'<div class="gn-list">'+[...act,...tr].map(gnRow).join('')+'</div>':'<div class="gn-empty">На найближчі 14 днів навчань і тестів немає.'+(next?' Наступне: <b>'+esc(gnDay(next.date))+'</b> — '+esc(next.title):'')+'</div>')+'<div class="legend"><span>Дані з графіка відділу навчання'+(GNSRC?' · '+esc(GNSRC):'')+'.</span></div>','<button class="btn sec" data-a="gnPop">'+ic('bell')+'Нагадування</button>')}
+function gnPopup(force){let L=gnUpcoming(7);if(!L.length&&force){const n=(GNEV||[]).filter(e=>(e.end_date||e.date)>=gnT()).slice(0,3);L=n}
+ if(!L.length){if(force)toast('Найближчим часом навчань немає');return}
+ const kpi=L.filter(e=>e.imp>=3).length;
+ open(mhead('🎓 Навчання найближчим часом',(kpi?kpi+' з '+L.length+' впливають на KPI':L.length+' подій')+' · не пропустіть')+'<div class="mb"><div class="gn-list">'+L.slice(0,8).map(gnRow).join('')+'</div>'+(L.length>8?'<p class="m" style="margin:8px 0 0">І ще '+(L.length-8)+'…</p>':'')+'<div class="acts"><button class="btn sec" data-a="gnAll">Увесь графік</button><button class="btn pri" data-a="close">Зрозуміло</button></div></div>')}
+let GNSHOWN=false;
+function gnMaybePop(){if(GNSHOWN||!S.logged||GNEV===null)return;const k='gn-pop-'+gnT();let seen=false;try{seen=localStorage.getItem(k)==='1'}catch(e){}
+ if(seen){GNSHOWN=true;return}if(!gnUpcoming(7).length)return;GNSHOWN=true;try{localStorage.setItem(k,'1')}catch(e){}if(!modal.open)setTimeout(()=>gnPopup(false),500)}
+function gnBoot(){if(GNEV!==null){gnMaybePop();return}
+ if(window.__GNEV){gnSet(window.__GNEV,window.__GNSRC||'');if(!modal.open)render();gnMaybePop();return}
+ if(!window.GNP){gnSet([],'');return}
+ window.GNP.load().then(ev=>{gnSet(ev,'оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}));if(!modal.open)render();gnMaybePop()}).catch(()=>{gnSet([],'не вдалося завантажити');if(S.view==='training')render()})}
 const views={pen:vPen,rating:vRating,fin:vFin,overview:vOverview,tasks:vTasks,nps:vNps,staff:vStaff,marketing:vMarketing,bookings:vBookings,checkin:vCheckin,visits:vVisits,training:vTraining,coverage:vCoverage,lead:vLead,photos:vPhotos};
 function render(){
  document.body.classList.toggle('login',!S.logged);
@@ -921,7 +1105,7 @@ function render(){
 const NAVH=[];
 function navPush(){const t=NAVH[NAVH.length-1];if(!t||t.v!==S.view||t.sel!==S.sel)NAVH.push({v:S.view,sel:S.sel});if(NAVH.length>30)NAVH.shift()}
 function navBack(){const t=NAVH.pop();if(t){S.view=t.v;S.sel=t.sel}else{S.view=NAV[S.role][0][0];if(S.role==='tu')S.sel='all'}if(modal.open)modal.close();render();scrollTo(0,0)}
-function go(v){if(v!==S.view)navPush();S.view=v;try{history.replaceState(null,'','#'+v)}catch(e){}if(modal.open)modal.close();render();scrollTo(0,0)}
+function go(v){if(v!==S.view)navPush();S.view=v;if(!window.__NOHASH)try{history.replaceState(null,'','#'+v)}catch(e){}if(modal.open)modal.close();render();scrollTo(0,0)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2200)}
 function open(html){modal.className='';modal.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0}
 const mhead=(t,s)=>'<div class="mh"><div><h2>'+t+'</h2>'+(s?'<div class="sub">'+s+'</div>':'')+'</div><button class="ibtn" data-a="close" aria-label="Закрити">'+ic('x')+'</button></div>';
@@ -933,7 +1117,7 @@ function shrink(file){if(!file.type.startsWith('image/'))return Promise.resolve(
 
 /* ================= СОБЫТИЯ ================= */
 const AUTH={};
-function demoLogin(r,who,ac){ac=ac||{};setTU(ac.tu||(r==='tu'&&typeof who==='string'&&who&&STORES.some(x=>x.tu===who)?who:'Олег Соловйов'));S.me=ac.me||'kos';S.authStep=null;S.authErr=false;S.logged=true;S.role=r;S.sel='all';S.who=who||'';go(r==='store'?'tasks':r==='tu'?'overview':'lead');NAVH.length=0;render()}
+function demoLogin(r,who,ac){ac=ac||{};setTU(ac.tu||(r==='tu'&&typeof who==='string'&&who&&STORES.some(x=>x.tu===who)?who:'Олег Соловйов'));S.me=ac.me||'kos';S.authStep=null;S.authErr=false;S.logged=true;S.role=r;S.sel='all';S.who=who||'';go(r==='store'?'tasks':r==='tu'?'overview':'lead');NAVH.length=0;render();setTimeout(gnBoot,300)}
 document.addEventListener('submit',e=>{if(e.target.id!=='authForm')return;e.preventDefault();const v=(document.getElementById('auth-id')||{}).value?.trim()||'',a=AUTH[v];if(!a){S.authErr=true;render();const c=document.querySelector('.auth-card');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}return}if(a.r==='lead'){S.authStep='lead';S.authErr=false;render();return}demoLogin(a.r,'',a)});
 document.addEventListener('click',e=>{
  const tbx=e.target.closest('[data-tbx]');if(tbx){e.stopPropagation();tbcDetail(tbx.dataset.tbx);return}
@@ -964,6 +1148,8 @@ document.addEventListener('click',e=>{
  else if(a==='logout'){if(window.__LOGOUT){window.__LOGOUT();return}S.logged=false;S.authStep=null;S.authErr=false;NAVH.length=0;if(modal.open)modal.close();try{history.replaceState(null,'','#')}catch(e){}render()}
  else if(a==='theme'){light=!light;document.documentElement.classList.toggle('light',light);try{localStorage.setItem('citrus-theme',light?'light':'dark')}catch(e){}render()}
  else if(a==='close'){modal.close()}
+ else if(a==='gnPop'){gnPopup(true)}
+ else if(a==='gnAll'){modal.close();go('training')}
  else if(a==='more'){open(mhead('Розділи')+'<div class="sheet">'+NAV[S.role].map(([id,n,i])=>'<button class="nav '+(S.view===id?'on':'')+'" data-go="'+id+'">'+ic(i)+n+'</button>').join('')+'<button class="nav" data-a="logout">'+ic('out')+'Вийти</button></div>')}
  else if(a==='day'){S.day=+v;render()}
  else if(a==='tdone'){const sid=cur(),day=+b.dataset.day,c=document.getElementById('t-comm')?.value||'';const extra={comment:c};const f=document.getElementById('bu-fact');if(f)extra.extra={fact:f.value,docs:document.getElementById('bu-docs').value};const tt=tasksFor(day).find(x=>x.key===v);if(!isDone(sid,v)&&tt?.type==='photo'&&!phOf(sid,v).length&&!(PENDING.tfiles||[]).length){toast('Додайте хоча б одне фото');return}savePending(sid,v,tt?.t);setDone(sid,v,!isDone(sid,v),extra);modal.close();render();toast(isDone(sid,v)?'Завдання виконано':'Завдання знову в роботі')}
@@ -1008,15 +1194,21 @@ document.addEventListener('click',e=>{
  else if(a==='ctAll'){modal.querySelectorAll('input[name=ctr]').forEach(x=>x.checked=v==='1');ctCount()}
  else if(a==='ctReg'){const bx=[...modal.querySelectorAll('input[name=ctr][data-reg="'+v+'"]')],on=!bx.every(x=>x.checked);bx.forEach(x=>x.checked=on);ctCount()}
  else if(a==='ctSave'){const ti=document.getElementById('ct-t'),title=ti.value.trim(),rcp=[...modal.querySelectorAll('input[name=ctr]:checked')].map(x=>x.value);if(!title){ti.focus();ti.classList.add('err');toast('Вкажіть назву задачі');return}if(!rcp.length){toast('Оберіть хоча б одного отримувача');return}
-  const dv=document.getElementById('ct-due').value||'2026-12-19',due=Math.max(TODAY,+dv.slice(8,10));
-  CT.unshift({id:'ct'+Date.now(),title,desc:document.getElementById('ct-d').value.trim(),due,by:meName(),byRole:S.role,target:S.ctT==='tu'?'tu':'tt',rcp,photo:document.getElementById('ct-ph').checked,urgent:document.getElementById('ct-urg').checked,created:TODAY,done:{}});
+  const dv=document.getElementById('ct-due').value||gnAdd(2),due=Math.max(TODAY,ctDayN(dv));
+  const nt={title,desc:document.getElementById('ct-d').value.trim(),due:dv,target:S.ctT==='tu'?'tu':'tt',rcp,photo:document.getElementById('ct-ph').checked,urgent:document.getElementById('ct-urg').checked};
+  const sb=act;sb.disabled=true;sb.textContent='Надсилаю…';
+  if(window.__API){ctApi({a:'task_new',t:nt},r=>{CT.unshift(ctMap(r.task));modal.close();render();toast('Задачу надіслано: '+rcp.length+(nt.target==='tu'?' ТУ':' ТТ')+' · прийде їм у Telegram')},()=>{sb.disabled=false;sb.textContent='Надіслати'});return}
+  CT.unshift({id:'ct'+Date.now(),title:nt.title,desc:nt.desc,due,by:meName(),byRole:S.role,target:nt.target,rcp,photo:nt.photo,urgent:nt.urgent,created:TODAY,done:{}});
   modal.close();render();toast('Задачу надіслано: '+rcp.length+(S.ctT==='tu'?' ТУ':' ТТ'))}
- else if(a==='ctDone'){const[id,r]=v.split('|'),t=CT.find(x=>x.id===id);t.done[r]={at:TODAY+' груд, '+now(),by:meName(),comment:(document.getElementById('ct-c')||{}).value||''};render();ctOpen(id,r);toast('Задачу виконано')}
- else if(a==='ctUndo'){const[id,r]=v.split('|'),t=CT.find(x=>x.id===id);delete t.done[r];render();ctOpen(id,r)}
- else if(a==='ctDel'){const i=CT.findIndex(x=>x.id===v);if(i>=0)CT.splice(i,1);modal.close();render();toast('Задачу видалено')}
- else if(a==='ctRemind'){modal.close();toast('Нагадування надіслано в Telegram')}
+ else if(a==='ctDone'){const[id,r]=v.split('|'),t=CT.find(x=>x.id===id),cm=(document.getElementById('ct-c')||{}).value||'';t.done[r]={at:TODAY+' груд, '+now(),by:meName(),comment:cm};render();ctOpen(id,r);toast('Задачу виконано');ctApi({a:'task_done',id,r,comment:cm},null,()=>{delete t.done[r];render()})}
+ else if(a==='ctUndo'){const[id,r]=v.split('|'),t=CT.find(x=>x.id===id),was=t.done[r];delete t.done[r];render();ctOpen(id,r);ctApi({a:'task_done',id,r,undo:1},null,()=>{t.done[r]=was;render()})}
+ else if(a==='ctDel'){const i=CT.findIndex(x=>x.id===v),bk=CT[i];if(i>=0)CT.splice(i,1);modal.close();render();toast('Задачу видалено');ctApi({a:'task_del',id:v},null,()=>{if(bk)CT.unshift(bk);render()})}
+ else if(a==='ctRemind'){modal.close();if(window.__API)ctApi({a:'task_remind',id:v},r=>toast('Нагадування надіслано в Telegram: '+(r.sent||0)));else toast('Нагадування надіслано в Telegram')}
  else if(a==='pvSort2'){const[k,c]=v.split('|'),col=c==='d'?'d':+c,p=S.pvSort,same=p&&p.k===k&&(p.col==null?'d':p.col)===col;S.pvSort=same?(p.dir<0?{k,col,dir:1}:null):{k,col,dir:-1};const inM=modal.open&&modal.querySelector('.wc-chips,.pvf');render();if(inM)pvOpen()}
  else if(a==='pvSort'){S.pvSort=!v?null:S.pvSort&&S.pvSort.k===v?(S.pvSort.dir<0?{k:v,dir:1}:null):{k:v,dir:-1};const inM=modal.open&&modal.querySelector('.wc-chips,.pvf');render();if(inM)pvOpen()}
+ else if(a==='chView'){S.chView=v;render()}
+ else if(a==='chWk'){S.chWk=+v;render()}
+ else if(a==='chDay'){dayModal(+v)}
  else if(a==='chM'){S.chM=v;const id=act.dataset.ch,w=document.getElementById(id);if(w&&CHA[id]){const nw=document.createElement('div');nw.innerHTML=finChart(CHA[id]);w.replaceWith(nw.firstChild)}}
  else if(a==='schDay'){schDay(v)}
  else if(a==='penP'){S.penP=v;render()}
@@ -1043,6 +1235,9 @@ document.addEventListener('click',e=>{
  else if(a==='finRk'){S.finRk=v;S.finAll=false;render()}
  else if(a==='finAll'){S.finAll=true;render()}
  else if(a==='finReg'){S.finReg=v;render()}
+ else if(a==='vpView'){S.vpView=v;try{localStorage.setItem('vp-view',v)}catch(e){}render()}
+ else if(a==='finTab'){S.finTab=v;render();const t=document.querySelector('.fin-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}
+ else if(a==='ktSort'){S.ktSort=S.ktSort===v?v+'-asc':v;render()}
  else if(a==='leadReg'){S.leadReg=v;render()}
  else if(a==='covReg'){S.covReg=v;render()}
  else if(a==='msend'){const m=MR[+v][S.me];const f=PENDING.mfiles||[];if(!f.length&&!m.count){toast('Додайте фото або відео');return}m.files=[...m.files,...f];m.count=Math.max(m.count,m.files.length||1);m.comment=document.getElementById('m-comm').value;m.st='На перевірці';delete PENDING.mfiles;modal.close();render();toast('Надіслано керівнику на перевірку')}
@@ -1081,6 +1276,6 @@ modal.addEventListener('close',()=>{for(const k in PENDING)delete PENDING[k]});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.logged&&NAV[S.role].some(n=>n[0]===h)&&h!==S.view){S.view=h;render()}});
 setInterval(()=>{const n=purgePhotos();if(n&&S.logged){render();toast('Автоматично видалено фото старші за 30 днів: '+n)}},36e5);
 STORES.forEach(st=>WEEK.filter(d=>d<=TODAY).forEach(d=>tasksFor(d).filter(t=>t.type==='talks').forEach(t=>{const all=talkStaff(st.id).every(p=>wkTalk(st.id,p.id));const o=DONE[st.id][t.key]||(DONE[st.id][t.key]={});o.done=all;if(all&&!o.at){o.by='Директор';o.at=d+' дек, 18:40'}})));
-window.__BOOT=me=>demoLogin(me.role,me.who||'',{tu:me.tu,me:me.sid});
+window.__BOOT=me=>{demoLogin(me.role,me.who||'',{tu:me.tu,me:me.sid});const h=(location.hash||'').slice(1);if(h&&h!==S.view&&NAV[S.role].some(n=>n[0]===h)){S.view=h;render()}};
 if(!window.__PROD)render();
 }
