@@ -2313,6 +2313,15 @@ body:not(.login) .note2{font:450 13.5px Inter;color:var(--muted)}
 </style>
 <style>@media(max-width:700px){.dt.sft td:nth-child(4),.dt.sft th:nth-child(4),.dt.sft td.chev,.dt.sft th:last-child{display:none}.dt.sft td:first-child{min-width:0}}</style>
 <style>
+/* згорнуте меню: лише «Ц», без горизонтальної прокрутки */
+.smin .brand2 .lg,html:not(.light) .smin .brand2 .lg-w,html.light .smin .brand2 .lg-o{display:none!important}
+.smin .side{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.smin .side::-webkit-scrollbar{display:none}
+.smin .brand2{align-items:center;gap:12px}
+.smin .nav{width:46px;margin:0 auto}
+.side{overflow-x:hidden}
+</style>
+<style>
 body.login{margin:0;background:#f6f5f3}
 body.login.lgd{background:#131418}
 .lgn{--bg:#f6f5f3;--card:#fff;--line:rgba(20,24,35,.08);--tx:#15171c;--mu:#5f6573;--mu2:#8b909b;--sec:#f3f3f5;--qr:#fff;
@@ -2408,6 +2417,17 @@ body.login.lgd{background:#131418}
 }
 @media(max-width:820px) and (max-height:700px){.lg-art{min-height:200px;padding-top:62px}.lg-card{padding-top:24px}.lg-help{margin-top:12px}.lg-foot{margin-top:12px;padding-top:12px}}
 @media(prefers-reduced-motion:reduce){.lg-art img,.lg-card,.lg-ph:after{animation:none}}
+/* картка входу — чітко по центру */
+@media (min-width:821px){
+ .lgn{display:block;min-height:100vh;min-height:100dvh;padding:0}
+ .lgn .lg-h{position:absolute;top:0;left:0;right:0;padding:0 clamp(20px,3.6vw,52px) 0 clamp(20px,4.6vw,66px);z-index:3}
+ .lgn .lg-art{position:absolute;z-index:0;left:clamp(10px,3vw,60px);top:52%;width:min(calc(50vw - 290px),600px);transform:translateY(-50%);margin:0;pointer-events:none}
+ .lgn .lg-art img{width:100%}
+ .lgn:after{content:"";position:absolute;z-index:-1;right:6%;top:30%;width:34vw;height:44vh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,140,60,.12),transparent);pointer-events:none}
+ .lgn .lg-card{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 40px));max-height:calc(100dvh - 24px);overflow:auto;margin:0!important;animation:lgin2 .45s cubic-bezier(.2,.8,.2,1)}
+ @keyframes lgin2{from{opacity:0;transform:translate(-50%,calc(-50% + 12px))}}
+}
+@media (min-width:821px) and (max-width:1000px){.lgn .lg-art{display:none}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="config.js"></script>
@@ -3805,7 +3825,7 @@ function hello(tg){
  card('<h1>Вітаємо'+(nm?', '+esc(nm):'')+'!</h1><p class="lg-sub">Підтвердьте вхід до робочого<br>дашборда за допомогою Face ID.</p><button class="lg-btn" type="button" id="lgFace">'+IC.face+'Увійти через Face ID</button>');
  var b=document.getElementById('lgFace');
  b.onclick=function(){b.disabled=true;b.innerHTML='<span class="lg-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#17181c"></span>Перевірка Face ID…';faceLogin(tg,null)}}
-var LOADER_V='12231615';
+var LOADER_V='12231630';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
