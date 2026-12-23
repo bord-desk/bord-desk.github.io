@@ -1529,6 +1529,13 @@ function wait(t){card('<div class="ld-spin" aria-hidden="true"></div><p class="l
 var pollT=null;
 function showLogin(msg){
  if(pollT){clearInterval(pollT);pollT=null}
+ if(MOB){var link='https://t.me/'+CFG.BOT+'?startapp=m';
+  card('<h1>Робочий дашборд</h1><p class="ld-sub">На телефоні дашборд відкривається прямо в Telegram — вхід через Face ID.</p>'+
+  '<a class="ld-tg" id="ldOpen" href="'+link+'" style="text-decoration:none">'+IC.tg+'Відкрити в Telegram</a>'+
+  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
+  '<div class="ld-hint">Якщо Telegram не відкрився сам — натисніть кнопку вище.</div>');
+  if(!msg)setTimeout(function(){location.href=link},300);
+  return}
  card('<h1>Робочий дашборд</h1><p class="ld-sub">Показники, задачі, графік і рейтинги вашої команди — в одному місці.</p>'+
  '<button class="ld-tg" id="ldTg" type="button">'+IC.tg+'Увійти через Telegram</button>'+
  '<div class="ld-msg" id="ldMsg" role="status">'+esc(msg||'')+'</div>'+
@@ -1567,6 +1574,7 @@ function load(){
 }
 var FAIL={nobio:'Telegram не має доступу до Face ID / відбитка на цьому телефоні. На компʼютері — відкрийте сайт дашборда в браузері.',old:'Оновіть Telegram до останньої версії — потрібна підтримка Face ID.',denied:'Ви не дозволили Telegram використовувати Face ID. Дозвольте доступ, щоб увійти.',fail:'Face ID не підтверджено. Спробуйте ще раз.',bio:'Face ID на цьому телефоні не збігається з тим, що підключали раніше. Зверніться до свого ТУ, щоб скинути прив’язку.',unknown:'Вас немає у списку співробітників.',blocked:'Доступ вимкнено. Зверніться до свого ТУ.',expired:'Запит застарів. Натисніть «Увійти» на сайті ще раз.',nostores:'Ваші магазини ще не додані в дашборд. Зверніться до адміністратора.'};
 var IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+var MOB=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var HOWTO={nobio:IOS?'Як увімкнути: Налаштування iPhone → Face ID і код-пароль → «Інші програми» → увімкніть Telegram. Потім поверніться й натисніть «Спробувати ще раз».':'Як увімкнути: Налаштування телефона → Безпека → Відбиток пальця (або Розпізнавання обличчя) — додайте відбиток. Потім поверніться й натисніть «Спробувати ще раз».',
  denied:'Натисніть «Дозволити Face ID» нижче й увімкніть перемикач біометрії для цього бота.'};
 function stop(code,extra){
@@ -1605,7 +1613,7 @@ function faceLogin(tg,conf){
   return bmSave(bm,r.enroll).then(function(){return bmAuth(bm)}).then(call).then(function(r2){r2.ok?done(r2):stop(r2.err)});
  }).catch(function(e){stop(typeof e==='string'?e:'')});
 }
-var LOADER_V='12221756';
+var LOADER_V='12230901';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}
