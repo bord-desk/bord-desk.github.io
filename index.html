@@ -2360,6 +2360,75 @@ body:not(.login) .note2{font:450 13.5px Inter;color:var(--muted)}
 </style>
 <style>@media(max-width:700px){.lr{max-width:100%;min-width:0}.lr-t{min-width:0}.lr-t b,.lr-t small{overflow-wrap:anywhere}}</style>
 <style>
+/* ===== Телефон: повна перевірка (23.12) ===== */
+@media(max-width:700px){
+ .seg,.vp-sw2,.rkt{max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}
+ .seg::-webkit-scrollbar,.vp-sw2::-webkit-scrollbar,.rkt::-webkit-scrollbar{display:none}
+ .seg button,.vp-sw2 button,.rkt button{flex:0 0 auto!important;white-space:nowrap}
+ /* рядки задач */
+ .lr{flex-wrap:wrap!important;row-gap:6px!important;align-items:flex-start!important}
+ .lr .lr-t{flex:1 1 calc(100% - 52px)!important;min-width:0}
+ .lr-t b,.lr-t small{overflow-wrap:normal!important;word-break:normal}
+ .lr .lr-d{margin-left:46px;font-size:12px}
+ .lr>.pl{font-size:11.5px}
+ .lr>.chv{display:none}
+ /* навчання */
+ .tru{grid-template-columns:52px minmax(0,1fr)!important;gap:8px 12px!important}
+ .tru-t{grid-column:1/-1}
+ .tru>.pl,.tru>.btn,.tru>a{grid-column:1/-1;justify-self:start;white-space:nowrap}
+ /* показники: датчики */
+ .vpg-c{min-width:0}
+ .vpg-c .ldr{max-width:100%;font-size:11px;overflow:hidden}
+ .vpg-c .ldr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .vp-h{flex-wrap:wrap;row-gap:10px}
+ /* чек-ін */
+ .row:has(>button.btn){flex-wrap:wrap;row-gap:8px}
+ .row:has(>button.btn)>.t{flex:1 1 calc(100% - 40px);min-width:0}
+ .row>button.btn{margin-left:34px}
+ /* графік персоналу */
+ .sc-tb{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .sc-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .sc-nav b{flex:1;text-align:center;font-size:14px}
+ .sc-acts{display:flex!important;gap:6px;flex-wrap:wrap}
+ .sc-acts .btn{flex:1 1 auto!important;width:auto!important;padding:0 10px;font-size:12.5px;height:36px}
+ .sc-acts .btn span{display:inline!important}
+ .sch .sc-name{min-width:112px!important;max-width:124px;width:118px}
+ .sch .sc-name b{font-size:12px!important;line-height:1.2}
+ .sch .sc-name small{font-size:10.5px!important}
+ .sch .sc-name .ava{display:none}
+ .sch .sc-c{font-size:10.5px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+ .br-bar{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+ .br-bar .br{flex:0 0 auto}
+ /* огляд мережі: картки магазинів */
+ .stm{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+ .stm .mc2{min-width:0}
+ .sth{gap:8px}.sth .pill{flex:0 0 auto}
+ .stiles{grid-template-columns:1fr!important}
+ /* нова задача */
+ .ctrow{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:center}
+ .ctrow .fl{grid-column:1/-1;margin:0}
+ .ctrow .ckl{margin:0!important;padding:0!important}
+ /* модалки */
+ dialog .mb{padding-left:16px;padding-right:16px}
+ .mhead2 h3,.mh h3{font-size:19px}
+}
+</style>
+<style>
+@media(max-width:700px){
+ /* радіо-сегмент у формі зміни: сітка, без прокрутки */
+ #cf>.seg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;overflow:visible}
+ #cf>.seg label{display:flex!important}
+ #cf>.seg .segb{flex:1;text-align:center;padding:8px 4px;font-size:12.5px;white-space:nowrap}
+ /* шапка модалки з кнопкою дії */
+ .mh:has(>.btn){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+ .mh:has(>.btn)>div{grid-column:1;grid-row:1}
+ .mh:has(>.btn)>.ibtn{grid-column:2;grid-row:1}
+ .mh:has(>.btn)>.btn{grid-column:1/-1;grid-row:2;justify-self:start;height:36px;font-size:13px}
+ .mh h2{font-size:20px;line-height:1.2}
+}
+</style>
+<style>@media(max-width:700px){.mh:has(>.btn)>.btn{margin:0!important}}</style>
+<style>
 body.login{margin:0;background:#f6f5f3}
 body.login.lgd{background:#131418}
 .lgn{--bg:#f6f5f3;--card:#fff;--line:rgba(20,24,35,.08);--tx:#15171c;--mu:#5f6573;--mu2:#8b909b;--sec:#f3f3f5;--qr:#fff;
@@ -3863,7 +3932,7 @@ function hello(tg){
  card('<h1>Вітаємо'+(nm?', '+esc(nm):'')+'!</h1><p class="lg-sub">Підтвердьте вхід до робочого<br>дашборда за допомогою Face ID.</p><button class="lg-btn" type="button" id="lgFace">'+IC.face+'Увійти через Face ID</button>');
  var b=document.getElementById('lgFace');
  b.onclick=function(){b.disabled=true;b.innerHTML='<span class="lg-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#17181c"></span>Перевірка Face ID…';faceLogin(tg,null)}}
-var LOADER_V='12231636';
+var LOADER_V='12231652';
 function start(){
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.v&&String(j.v)!==LOADER_V){var cm=location.search.match(/[?&]c=([A-Za-z0-9]+)/);location.replace(location.pathname+'?v='+j.v+(cm?'&c='+cm[1]:''));return}

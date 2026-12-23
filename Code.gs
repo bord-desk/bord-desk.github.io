@@ -218,19 +218,38 @@ function pushConfirm_(initData, n) {
   var st = n ? CACHE.get('n_' + n) : null;
   if (st !== 'wait' && st !== 'ask:' + u.tid) return { ok: false, err: 'expired' };
   CACHE.put('n_' + n, 'ask:' + u.tid, CODE_TTL);
+  dropUserPush_(u.tid);                          // старі запити цього працівника більше не потрібні
   var r = tg_('sendMessage', { chat_id: u.tid, parse_mode: 'HTML',
     text: '🔐 <b>Вхід у дашборд на компʼютері</b>\n\nПідтвердіть на цьому телефоні через Face ID.\n⚠️ Якщо це не ви — натисніть «Це не я».',
     reply_markup: { inline_keyboard: [[{ text: '🔐 Підтвердити Face ID', web_app: { url: siteBase_() + '?c=' + n } }], [{ text: '✖️ Це не я', callback_data: 'no:' + n }]] } });
-  if (r.ok) CACHE.put('nm_' + n, u.tid + ':' + r.result.message_id, CODE_TTL * 2);
+  if (r.ok) addPush_(n, u.tid, r.result.message_id);
   log_(u.tid, u.name, 'запит входу з компʼютера', r.ok ? 'надіслано' : 'помилка');
   return r.ok ? { ok: true } : { ok: false, err: 'send' };
 }
 
+// Повідомлення із запитом входу: запамʼятовуємо всі, щоб потім прибрати
+function addPush_(n, tid, mid) {
+  var a = (CACHE.get('nm_' + n) || '').split(',').filter(String); a.push(tid + ':' + mid);
+  CACHE.put('nm_' + n, a.join(','), 21600);
+  var b = (CACHE.get('pu_' + tid) || '').split(',').filter(String); b.push(tid + ':' + mid);
+  CACHE.put('pu_' + tid, b.slice(-20).join(','), 21600);
+}
+function delMsgs_(list) {
+  list.split(',').filter(String).forEach(function (x) {
+    var p = x.split(':'); try { tg_('deleteMessage', { chat_id: p[0], message_id: +p[1] }); } catch (e) {}
+  });
+}
 // Прибрати повідомлення із запитом після підтвердження чи відмови
 function dropPush_(n) {
   var v = CACHE.get('nm_' + n); if (!v) return;
-  var p = v.split(':'); CACHE.remove('nm_' + n);
-  try { tg_('deleteMessage', { chat_id: p[0], message_id: +p[1] }); } catch (e) {}
+  CACHE.remove('nm_' + n); delMsgs_(v);
+  var tid = v.split(':')[0], left = (CACHE.get('pu_' + tid) || '').split(',').filter(function (x) { return x && v.indexOf(x) < 0; });
+  CACHE.put('pu_' + tid, left.join(','), 21600);
+}
+// Прибрати всі незавершені запити працівника (наприклад, повторні натискання)
+function dropUserPush_(tid) {
+  var v = CACHE.get('pu_' + tid); if (!v) return;
+  CACHE.remove('pu_' + tid); delMsgs_(v);
 }
 
 // Скинути Face ID людини (якщо змінила телефон): виконайте resetFaceId('Telegram ID')
@@ -305,9 +324,12 @@ function onUpdate_(up) {
     var n = text.slice(9).trim();
     if (CACHE.get('n_' + n) !== 'wait') { send_(from.id, 'Посилання застаріло. Оновіть сторінку входу й спробуйте ще раз.'); return; }
     CACHE.put('n_' + n, 'ask:' + from.id, CODE_TTL);
-    tg_('sendMessage', { chat_id: from.id, parse_mode: 'HTML',
+    dropUserPush_(from.id);
+    var rs = tg_('sendMessage', { chat_id: from.id, parse_mode: 'HTML',
       text: '🔐 <b>Вхід у дашборд з браузера</b>\n\nЦе ви щойно натиснули «Увійти» на сторінці дашборда? Підтвердіть Face ID.\n\n⚠️ Не підтверджуйте, якщо посилання вам хтось надіслав.',
       reply_markup: { inline_keyboard: [[{ text: '🔐 Так, це я — Face ID', web_app: { url: siteBase_() + '?c=' + n } }], [{ text: '✖️ Це не я', callback_data: 'no:' + n }]] } });
+    if (rs.ok) addPush_(n, from.id, rs.result.message_id);
+    try { tg_('deleteMessage', { chat_id: from.id, message_id: m.message_id }); } catch (e) {}
     return;
   }
   if (text === '/logout') {
@@ -324,7 +346,7 @@ function onUpdate_(up) {
 function onButton_(cq) {
   var d = String(cq.data || ''), n = d.slice(3), v = CACHE.get('n_' + n);
   tg_('answerCallbackQuery', { callback_query_id: cq.id });
-  if (!v || v !== 'ask:' + cq.from.id) { edit_(cq, 'Запит застарів. Спробуйте увійти ще раз.'); return; }
+  if (!v || v !== 'ask:' + cq.from.id) { try { tg_('deleteMessage', { chat_id: cq.message.chat.id, message_id: cq.message.message_id }); } catch (e) {} return; }
   CACHE.put('n_' + n, 'denied', 60); dropPush_(n);
   try { tg_('deleteMessage', { chat_id: cq.message.chat.id, message_id: cq.message.message_id }); } catch (e) {}
 }
