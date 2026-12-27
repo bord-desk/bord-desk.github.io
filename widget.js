@@ -67,7 +67,7 @@
     const ratio=plan?fact/plan*100:null;
     const scope=chosen?chosen.name:'Усі магазини';
     const daily=d.daysLeft ? Math.ceil(gap/d.daysLeft) : null;
-    const ranking=d.stores.filter(v=>v.plan>0).sort((a,b)=>a.ratio-b.ratio||a.name.localeCompare(b.name,'ru'));
+    const ranking=d.stores.filter(v=>v.plan>0).sort((a,b)=>a.ratio-b.ratio||a.name.localeCompare(b.name,'uk'));
     const tasks=d.tasks?.filter(t=>!chosen||!t.storeId||t.storeId===chosen.id).sort((a,b)=>
       Number(b.overdue)-Number(a.overdue)||Number(a.done)-Number(b.done));
     const late=tasks?.filter(t=>t.overdue).length;
@@ -76,7 +76,7 @@
   }
 
   const host=document.createElement('citrus-assistant');
-  host.setAttribute('lang','ru');
+  host.setAttribute('lang','uk');
   const root=host.attachShadow({mode:'open'});
   root.innerHTML=`
     <style>:host{all:initial;position:fixed;right:var(--citrus-right,22px);bottom:calc(var(--citrus-bottom,20px) + env(safe-area-inset-bottom,0px));z-index:var(--citrus-layer,900);display:block;--panel:#fff;--card:#f4f5f7;--line:#e6e8ee;--ink:#1e2128;--sub:#616974;--hot:#ff7c25;--orange:#b74804;--soft:#fff0e3;--red:#bc3733;--pink:#fff0ec;--pos:#107856;--yes:#dff5eb;--active:#fff;--shadow:rgba(29,32,38,.21);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.34;isolation:isolate;direction:ltr;text-align:left}
