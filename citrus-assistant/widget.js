@@ -34,28 +34,28 @@
   const cash = n => Number.isFinite(n)&&Number.isSafeInteger(Math.round(n*100));
   const idOf = v => v == null ? '' : String(v);
   const plain = (s,limit=160) => typeof s==='string' ? s.trim().slice(0,limit) : '';
-  const fold = s => s.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+  const fold = s => s.toLocaleLowerCase('uk').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   function parse(data={}) {
     const raw=Array.isArray(data.stores)?data.stores:[];
     const stores=raw.map((v,i)=>{
       if(!v || !idOf(v.id)||!plain(v.name)||!cash(v.fact)||!cash(v.plan)||v.plan<0) {
-        throw new Error('Проверьте название магазина, план и факт в строке '+(i+1)+'.');
+        throw new Error('Перевірте назву магазину, план і факт у рядку '+(i+1)+'.');
       }
       const plan=Math.round(v.plan*100),fact=Math.round(v.fact*100);
       return {id:idOf(v.id),name:plain(v.name),fact,plan,ratio:plan ? fact/plan*100 : null};
     });
     const ids=new Set(stores.map(s=>s.id));
-    if(ids.size!==stores.length) throw new Error('У магазинов должны быть разные идентификаторы.');
+    if(ids.size!==stores.length) throw new Error('У магазинів мають бути різні ідентифікатори.');
     const pace=Number.isFinite(+data.pace)&&data.pace!==''&&data.pace!=null?+data.pace:null;
     const storeId=idOf(data.storeId);
-    if(storeId&&!ids.has(storeId)) throw new Error('Выбранный магазин отсутствует в данных.');
+    if(storeId&&!ids.has(storeId)) throw new Error('Обраного магазину немає в даних.');
     const tasks=Array.isArray(data.tasks)?data.tasks.map(v=>{
       if(!v||!idOf(v.id)||!plain(v.title)||typeof v.done!=='boolean'||(!v.done&&typeof v.overdue!=='boolean')) {
-        throw new Error('Проверьте названия и статусы задач.');
+        throw new Error('Перевірте назви та статуси задач.');
       }
       return {id:idOf(v.id),title:plain(v.title),storeId:idOf(v.storeId),dueLabel:plain(v.dueLabel,80),done:v.done,overdue:!v.done&&v.overdue===true};
     }):null;
-    if(tasks&&new Set(tasks.map(t=>t.id)).size!==tasks.length) throw new Error('У задач должны быть разные идентификаторы.');
+    if(tasks&&new Set(tasks.map(t=>t.id)).size!==tasks.length) throw new Error('У задач мають бути різні ідентифікатори.');
     return {stores,storeId,tasks,daysLeft:Number.isInteger(data.daysLeft)&&data.daysLeft>=0 ? data.daysLeft : null,
        period:plain(data.period,60),name:plain(data.name,40),pace,tips:(Array.isArray(data.tips)?data.tips:[]).slice(0,8).map(t=>({id:idOf(t&&t.id),text:plain(t&&t.text,240),level:['risk','warn','ok'].includes(t&&t.level)?t.level:'warn',acts:(Array.isArray(t&&t.acts)?t.acts:[]).slice(0,2).map(a=>({id:idOf(a&&a.id),label:plain(a&&a.label,28)})).filter(a=>a.id&&a.label)})).filter(t=>t.id&&t.text),demo:data.demo===true,theme:data.theme==='dark'?'dark':data.theme==='light'?'light':'auto'};
   }
@@ -65,7 +65,7 @@
     const sum=key=>rows.reduce((v,x)=>v+x[key],0);
     const plan=sum('plan'),fact=sum('fact'),gap=Math.max(0,plan-fact);
     const ratio=plan?fact/plan*100:null;
-    const scope=chosen?chosen.name:'Все магазины';
+    const scope=chosen?chosen.name:'Усі магазини';
     const daily=d.daysLeft ? Math.ceil(gap/d.daysLeft) : null;
     const ranking=d.stores.filter(v=>v.plan>0).sort((a,b)=>a.ratio-b.ratio||a.name.localeCompare(b.name,'ru'));
     const tasks=d.tasks?.filter(t=>!chosen||!t.storeId||t.storeId===chosen.id).sort((a,b)=>
@@ -197,18 +197,18 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
 .tipb p{color:var(--ink)!important}
 .tip.risk .qicon{color:var(--red)}
 </style>
-    <button class="launcher" title="Открыть помощника" aria-label="Открыть помощника" aria-expanded="false" aria-controls="drawer" data-act="open">
+    <button class="launcher" title="Відкрити помічника" aria-label="Відкрити помічника" aria-expanded="false" aria-controls="drawer" data-act="open">
       <img src="${file('cover.jpg')}" width="62" height="62" alt="">
-      <b>Помощник</b><span class="smallWave">${I('bars')}</span><span class="badge" hidden></span>
+      <b>Помічник</b><span class="smallWave">${I('bars')}</span><span class="badge" hidden></span>
     </button>
-    <section id="drawer" role="dialog" aria-label="Помощник Цитрус" hidden>
-      <header><div class="title"><span class="soundlogo">${I('bars')}</span>Помощник <small id="demo" hidden>Демо</small></div>
+    <section id="drawer" role="dialog" aria-label="Помічник Цитрус" hidden>
+      <header><div class="title"><span class="soundlogo">${I('bars')}</span>Помічник <small id="demo" hidden>Демо</small></div>
         <div class="tools"><button class="ico" id="sound" data-act="sound"></button>
-        <button class="ico" data-act="close" aria-label="Свернуть помощника" title="Свернуть">${I('close')}</button></div>
+        <button class="ico" data-act="close" aria-label="Згорнути помічника" title="Згорнути">${I('close')}</button></div>
       </header>
       <div class="main">
         <div class="intro">
-          <button class="portrait" aria-label="Воспроизвести или остановить озвучку" data-act="play">
+          <button class="portrait" aria-label="Відтворити або зупинити озвучення" data-act="play">
             <img src="${file('cover.jpg')}" alt="">
             <video id="idle" preload="none" muted loop playsinline disablepictureinpicture></video>
             <video id="speech" preload="none" playsinline disablepictureinpicture hidden></video>
@@ -219,17 +219,17 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
             <button class="listen" data-act="play"></button>
           </div>
         </div>
-        <div class="scope">${I('store')}<select id="scope" aria-label="Магазин для сводки"></select>${I('down')}</div>
-        <div class="tabs" role="group" aria-label="Выберите раздел">
-          <button data-tab="todo">Дела</button><button data-tab="plan">План</button><button data-tab="rating">Магазины</button><button data-tab="tasks">Задачи</button>
+        <div class="scope">${I('store')}<select id="scope" aria-label="Магазин для зведення"></select>${I('down')}</div>
+        <div class="tabs" role="group" aria-label="Оберіть розділ">
+          <button data-tab="todo">Справи</button><button data-tab="plan">План</button><button data-tab="rating">Магазини</button><button data-tab="tasks">Задачі</button>
         </div>
         <div class="content"></div>
       </div>
       <div id="hint" role="status" aria-live="polite" hidden></div>
-      <div id="fallback" hidden><textarea readonly aria-label="Готовая сводка"></textarea><button class="border" data-act="hidecopy">Готово</button></div>
+      <div id="fallback" hidden><textarea readonly aria-label="Готове зведення"></textarea><button class="border" data-act="hidecopy">Готово</button></div>
       <footer>
-        <form id="ask"><input type="text" maxlength="180" placeholder="Сколько до плана?" autocomplete="off" aria-label="Вопрос о плане, магазинах или задачах"><button class="lookup" type="submit" aria-label="Найти ответ" title="Найти ответ">${I('search')}</button></form>
-        <button class="ico" data-act="copy" aria-label="Скопировать сводку" title="Скопировать сводку">${I('copy')}</button>
+        <form id="ask"><input type="text" maxlength="180" placeholder="Скільки до плану?" autocomplete="off" aria-label="Питання про план, магазини чи задачі"><button class="lookup" type="submit" aria-label="Знайти відповідь" title="Знайти відповідь">${I('search')}</button></form>
+        <button class="ico" data-act="copy" aria-label="Скопіювати зведення" title="Скопіювати зведення">${I('copy')}</button>
       </footer>
     </section>`;
   const $=q=>root.querySelector(q);
@@ -248,10 +248,10 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
     if(text&&ms)noticeTimer=setTimeout(()=>hint(),ms);
   }
   function setButtons(){
-    const b=$('#sound'), label=sound?'Отключить звук':'Включить озвучку';
+    const b=$('#sound'), label=sound?'Вимкнути звук':'Увімкнути озвучення';
     b.innerHTML=I(sound?'volume':'mute');b.title=label;b.setAttribute('aria-label',label);
     b.setAttribute('aria-pressed',String(sound));
-    $('.listen').innerHTML=playing?`<span class="wave"><i></i><i></i><i></i><i></i></span>Стоп`:I('play')+'Слушать';
+    $('.listen').innerHTML=playing?`<span class="wave"><i></i><i></i><i></i><i></i></span>Стоп`:I('play')+'Слухати';
     modal.classList.toggle('speaking',playing);
   }
   function rest(){
@@ -277,86 +277,86 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
     speech.src=file(clip+'.mp4'); speech.muted=false;
     speech.onplaying=()=>{if(token===run){idle.pause();idle.hidden=true;speech.hidden=false;}};
     speech.onended=()=>{if(token===run)stop();};
-    speech.play().catch(()=>{if(token===run){sound=false;stop();hint('Не удалось включить звук. Проверь файлы виджета и повтори попытку.');}});
+    speech.play().catch(()=>{if(token===run){sound=false;stop();hint('Не вдалося увімкнути звук. Перевір файли віджета й спробуй ще раз.');}});
   }
   function present(){
     const s=stats,d=data,canDemo=d.demo&&!s.chosen;
-    let title='План продаж',note=d.period||'Выбранный период';
+    let title='План продажів',note=d.period||'Обраний період';
     clip='welcome';
     if(error||(!d.stores.length&&!d.tasks)){
-      title='Помощник готов';note='Ожидаю данные дашборда';
+      title='Помічник готовий';note='Очікую дані дашборду';
     }else if(tab==='tasks'){
-      title='Задачи';
-      if(!s.tasks)note='Список не подключён';
+      title='Задачі';
+      if(!s.tasks)note='Список не підключено';
       else {
         clip=s.late?'late':'clear';
-        note=s.late?`Просрочено · ${s.late} из ${s.active} открытых`:'Просроченных задач нет';
+        note=s.late?`Прострочено · ${s.late} з ${s.active} відкритих`:'Прострочених задач немає';
       }
     }else if(tab==='todo'&&!intro){
-      title='Что сделать сейчас';const n=(d.tips||[]).filter(t=>t.level!=='ok').length;note=n?n+' '+word(n,'дело','дела','дел')+' требуют решения':'Срочных дел нет';clip=n?'store':'clear';
+      title='Що зробити зараз';const n=(d.tips||[]).filter(t=>t.level!=='ok').length;note=n?n+' '+word(n,'справа потребує','справи потребують','справ потребують')+' рішення':'Термінових справ немає';clip=n?'store':'clear';
     }else if(tab==='rating'){
-      title='Магазины';clip='rating';note=reverse?'Сначала лидеры':'Сначала отстающие';
+      title='Магазини';clip='rating';note=reverse?'Спочатку лідери':'Спочатку відстаючі';
     }else if(intro){
-      const hr=new Date().getHours(),gr=hr<5?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+      const hr=new Date().getHours(),gr=hr<5?'Доброї ночі':hr<12?'Доброго ранку':hr<18?'Добрий день':'Добрий вечір';
       title=d.name?gr+', '+d.name+'!':gr+'!';
       const parts=[];
-      if(s.plan)parts.push((s.chosen?'План магазина':'План')+' выполнен на '+pct(s.ratio));
-      if(!s.chosen&&d.pace!=null){const lag=s.ranking.filter(x=>x.ratio!==null&&x.ratio<d.pace-5).length;if(lag)parts.push(lag+' '+word(lag,'магазин требует','магазина требуют','магазинов требуют')+' внимания')}
-      if(s.tasks&&s.late)parts.push(s.late+' '+word(s.late,'просроченная задача','просроченные задачи','просроченных задач'));
-      else if(s.tasks)parts.push('просроченных задач нет');
-      note=parts.length?parts.join(' · '):(d.period||'Продажи и задачи');
+      if(s.plan)parts.push((s.chosen?'План магазину':'План')+' виконано на '+pct(s.ratio));
+      if(!s.chosen&&d.pace!=null){const lag=s.ranking.filter(x=>x.ratio!==null&&x.ratio<d.pace-5).length;if(lag)parts.push(lag+' '+word(lag,'магазин потребує','магазини потребують','магазинів потребують')+' уваги')}
+      if(s.tasks&&s.late)parts.push(s.late+' '+word(s.late,'прострочена задача','прострочені задачі','прострочених задач'));
+      else if(s.tasks)parts.push('прострочених задач немає');
+      note=parts.length?parts.join(' · '):(d.period||'Продажі та задачі');
       clip=canDemo&&d.name==='Олег'?'hello':'welcome';
     }else if(!s.plan){
-      title='Продажи';note=s.chosen?'План не задан':'Нет общего плана';clip=s.chosen?'store':'welcome';
+      title='Продажі';note=s.chosen?'План не задано':'Немає загального плану';clip=s.chosen?'store':'welcome';
     }else if(!s.gap){
-      title='План выполнен!';clip='win';
-      note=s.fact>s.plan?'Сверх плана '+money(s.fact-s.plan):'Ровно 100% плана';
+      title='План виконано!';clip='win';
+      note=s.fact>s.plan?'Понад план '+money(s.fact-s.plan):'Рівно 100% плану';
     }else if(tab==='pace'&&s.gap){
-      title='Темп продаж'; note=s.daily!==null?'В среднем за день':'Нужен срок до конца периода';
+      title='Темп продажів'; note=s.daily!==null?'У середньому за день':'Потрібен термін до кінця періоду';
       clip=canDemo&&s.daily===40000000?'pace':s.chosen?'store':'plan';
     }else{
-      title=s.chosen?'По магазину':'По сети';
+      title=s.chosen?'По магазину':'По мережі';
       clip=canDemo&&s.gap===160000000?'balance':s.chosen?'store':'plan';
     }
     $('#headline').textContent=title;
     $('#subtitle').textContent=note;
-    $('.listen').title='Воспроизвести реплику';
+    $('.listen').title='Відтворити репліку';
   }
   const blank=s=>`<div class="empty">${txt(s)}</div>`;
   function planPage(){
     const s=stats;
-    if(!data.stores.length)return blank('Передайте план и сумму продаж через CitrusAssistant.update().');
-    if(!s.plan)return `<div class="plan"><div class="label">Продажи</div><strong class="amount">${money(s.fact)}</strong>План не задан</div>`;
+    if(!data.stores.length)return blank('Передайте план і суму продажів через CitrusAssistant.update().');
+    if(!s.plan)return `<div class="plan"><div class="label">Продажі</div><strong class="amount">${money(s.fact)}</strong>План не задано</div>`;
     const met=!s.gap, unknown=data.daysLeft===null;
     const daily=!met&&!unknown&&data.daysLeft>0;
     const days=data.daysLeft;
     const amount=met?s.fact-s.plan:s.gap;
-    const subtitle=met?(amount?'Сверх плана':'План выполнен'):'Осталось до плана';
+    const subtitle=met?(amount?'Понад план':'План виконано'):'Залишилось до плану';
     const pctLabel=(!met&&s.ratio>=99.95)?'<100%':pct(s.ratio);
     const showDaily=daily?`<button class="quick ${tab==='pace'?'current':''}" data-act="pace">
-      <span class="qicon">${I('date')}</span><span>В среднем в день<small>Ещё ${days} ${word(days,'день','дня','дней')}</small></span><b>${money(s.daily)}</b></button>`:
-      (!met&&days===0?'<div class="label ended">Период завершён</div>':'');
-    const overview=`<button class="plan ${met?'success':''}" data-act="plan" aria-label="Сводка по продажам">
+      <span class="qicon">${I('date')}</span><span>У середньому на день<small>Ще ${days} ${word(days,'день','дні','днів')}</small></span><b>${money(s.daily)}</b></button>`:
+      (!met&&days===0?'<div class="label ended">Період завершено</div>':'');
+    const overview=`<button class="plan ${met?'success':''}" data-act="plan" aria-label="Зведення з продажів">
       <div class="label">${subtitle}<span class="percent">${txt(pctLabel)}</span></div>
       <strong class="amount">${met&&!amount?money(s.fact):money(amount)}</strong>
       <div class="bar"><i style="width:${Math.min(100,Math.max(0,s.ratio))}%"></i></div>
       <div class="ends"><span>Факт<b>${money(s.fact)}</b></span><span>План<b>${money(s.plan)}</b></span></div>
     </button>`;
     const bottom=s.tasks ? `<button class="quick" data-act="late">
-      <span class="qicon ${s.late?'risk':'yes'}">${I(s.late?'clock':'check')}</span><span>${s.late?'Просроченные задачи':'Без просрочек'}</span>
+      <span class="qicon ${s.late?'risk':'yes'}">${I(s.late?'clock':'check')}</span><span>${s.late?'Прострочені задачі':'Без прострочень'}</span>
       <b class="${s.late?'red':'ok'}">${s.late}</b></button>` : '';
     return overview+showDaily+bottom;
   }
   function todoPage(){
     const L=data.tips||[];
-    if(!L.length)return blank('Сейчас всё в порядке — срочных дел нет.');
+    if(!L.length)return blank('Зараз усе гаразд — термінових справ немає.');
     const lv={risk:['risk','clock'],warn:['warn','trend'],ok:['yes','check']};
     return '<div class="todo">'+L.map(t=>`<div class="tip ${t.level}"><span class="qicon ${lv[t.level][0]}">${I(lv[t.level][1])}</span><div class="tipb"><p>${txt(t.text)}</p>${t.acts.length?'<div class="tipa">'+t.acts.map((a,i)=>`<button class="${i?'ghost':'go'}" data-tip="${txt(t.id)}" data-ta="${txt(a.id)}">${txt(a.label)}</button>`).join('')+'</div>':''}</div></div>`).join('')+'</div>';
   }
   function ratingPage(){
     const rows=reverse?[...stats.ranking].reverse():stats.ranking;
-    if(!rows.length)return blank('Нет магазинов с заданным планом.');
-    return `<div class="sectionLine"><strong>Выполнение плана</strong><button class="textBtn" data-act="sort">${I('sort')}${reverse?'Лидеры':'Отстающие'}</button></div>
+    if(!rows.length)return blank('Немає магазинів із заданим планом.');
+    return `<div class="sectionLine"><strong>Виконання плану</strong><button class="textBtn" data-act="sort">${I('sort')}${reverse?'Лідери':'Відстаючі'}</button></div>
       <div class="list">${rows.map((s,i)=>`<button class="rank" data-id="${txt(s.id)}">
         <small>${i+1}</small><span>${txt(s.name)}<span class="bar"><i style="width:${Math.max(0,Math.min(s.ratio,100))}%"></i></span></span>
         <b class="${s.ratio>=100?'ok':s.ratio<90?'red':''}">${s.ratio<100&&s.ratio>=99.95?'&lt;100%':pct(s.ratio)}</b>
@@ -364,28 +364,28 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
   }
   function tasksPage(){
     const s=stats;
-    if(!s.tasks)return blank('Подключите задачи дашборда, чтобы видеть сроки.');
+    if(!s.tasks)return blank('Підключіть задачі дашборду, щоб бачити терміни.');
     const rows=s.tasks.filter(t=>taskMode==='late'?t.overdue:taskMode==='done'?t.done:!t.done);
-    const filters=[['open','В работе',s.active],['late','Просрочено',s.late],['done','Готово',s.tasks.length-s.active]];
+    const filters=[['open','В роботі',s.active],['late','Прострочено',s.late],['done','Готово',s.tasks.length-s.active]];
     return `<div class="filters">${filters.map(([k,t,n])=>`<button data-mode="${k}" class="${taskMode===k?'chosen':''}">${t} ${n}</button>`).join('')}</div>
-      ${hooks.onCreate?`<button class="new" data-act="create">${I('add')}Новая задача</button>`:''}
+      ${hooks.onCreate?`<button class="new" data-act="create">${I('add')}Нова задача</button>`:''}
       <div class="list">${rows.map(t=>{
         const name=data.stores.find(v=>v.id===t.storeId)?.name;
         return `<div class="job">
-          ${hooks.onTask?`<button class="mark ${t.done?'checked':''}" aria-label="${t.done?'Вернуть в работу':'Завершить'} · ${txt(t.title)}" data-task="${txt(t.id)}" ${busy?'disabled':''}><i>${t.done?I('check'):''}</i></button>`:''}
+          ${hooks.onTask?`<button class="mark ${t.done?'checked':''}" aria-label="${t.done?'Повернути в роботу':'Завершити'} · ${txt(t.title)}" data-task="${txt(t.id)}" ${busy?'disabled':''}><i>${t.done?I('check'):''}</i></button>`:''}
           <div><strong>${txt(t.title)}</strong><small>${txt([name,t.dueLabel].filter(Boolean).join(' · '))}</small></div>
-          ${t.overdue?'<span class="flag">Срок вышел</span>':''}</div>`;
-      }).join('')||blank(taskMode==='open'?'Открытых задач нет.':taskMode==='late'?'Все сроки в порядке.':'Завершённых задач нет.')}</div>`;
+          ${t.overdue?'<span class="flag">Термін минув</span>':''}</div>`;
+      }).join('')||blank(taskMode==='open'?'Відкритих задач немає.':taskMode==='late'?'Усі терміни дотримано.':'Завершених задач немає.')}</div>`;
   }
   function paint(reset=true){
     appearance();
     const count=stats.late||0;
     $('.badge').hidden=!count;$('.badge').textContent=count>99?'99+':count;
-    trigger.setAttribute('aria-label','Открыть помощника'+(count?' · просрочено задач '+count:''));
+    trigger.setAttribute('aria-label','Відкрити помічника'+(count?' · прострочено задач '+count:''));
     $('#demo').hidden=!data.demo;
     if(modal.hidden)return;
     const pos=main.scrollTop;
-    scope.innerHTML=`<option value="">Все магазины${data.stores.length?' · '+data.stores.length:''}</option>`+
+    scope.innerHTML=`<option value="">Усі магазини${data.stores.length?' · '+data.stores.length:''}</option>`+
       data.stores.map(s=>`<option value="${txt(s.id)}">${txt(s.name)}</option>`).join('');
     scope.value=data.storeId;
     scope.parentElement.hidden=!data.stores.length;
@@ -431,25 +431,25 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
   function report(){
     const s=stats, lines=[[data.demo?'Демо':'',s.scope,data.period].filter(Boolean).join(' · ')];
     if(data.stores.length){
-      lines.push('Продажи '+money(s.fact));
+      lines.push('Продажі '+money(s.fact));
       if(s.plan){
         lines.push('План '+money(s.plan)+' · '+(s.gap&&s.ratio>=99.95?'<100%':pct(s.ratio)));
-        lines.push(s.gap?'До плана '+money(s.gap):'План выполнен');
-        if(s.gap&&s.daily!==null)lines.push('Нужно в день '+money(s.daily));
+        lines.push(s.gap?'До плану '+money(s.gap):'План виконано');
+        if(s.gap&&s.daily!==null)lines.push('Потрібно на день '+money(s.daily));
       }
       if(!s.chosen&&s.ranking[0]?.ratio<100){
-        const v=s.ranking[0];lines.push('Самый низкий процент у '+v.name+' · '+pct(v.ratio));
+        const v=s.ranking[0];lines.push('Найнижчий відсоток у '+v.name+' · '+pct(v.ratio));
       }
     }
-    if(s.tasks)lines.push('Открытые задачи · '+s.active+'  /  просрочено · '+s.late);
+    if(s.tasks)lines.push('Відкриті задачі · '+s.active+'  /  прострочено · '+s.late);
     return lines.join('\n');
   }
   async function copy(){
     const line=report();
-    try {await navigator.clipboard.writeText(line);hint('Сводка скопирована. Можно вставить в сообщение.');}
+    try {await navigator.clipboard.writeText(line);hint('Зведення скопійовано. Можна вставити в повідомлення.');}
     catch{
       $('#fallback').hidden=false;const a=$('textarea');a.value=line;a.focus();a.select();
-      hint('Скопируй выделенную сводку.'); 
+      hint('Скопіюй виділене зведення.'); 
     }
   }
   async function changeTask(id){
@@ -459,26 +459,26 @@ header{padding:8px 10px 8px 15px}footer{padding:11px 14px}.quick{gap:8px;padding
     try{
       await hooks.onTask(t.id,!t.done);
       const updated=data.tasks?.find(k=>k.id===t.id);
-      hint(updated&&updated.done!==t.done?(updated.done?'Задача выполнена':'Задача возвращена в работу'):'Ожидаю обновление от дашборда.');
-    }catch{hint('Не удалось изменить задачу. Проверь статус в календаре.');}
+      hint(updated&&updated.done!==t.done?(updated.done?'Задачу виконано':'Задачу повернуто в роботу'):'Очікую оновлення від дашборду.');
+    }catch{hint('Не вдалося змінити задачу. Перевір статус у задачнику.');}
     finally{busy=false;paint(false);}
   }
   function ask(text){
     const q=fold(text);
-    if(!q){hint('Например, «Кто отстаёт?» или «Что просрочено?»');return;}
+    if(!q){hint('Наприклад, «Хто відстає?» або «Що прострочено?»');return;}
     const store=[...data.stores].sort((a,b)=>b.name.length-a.name.length).find(s=>q.includes(fold(s.name)));
     if(store){data.storeId=store.id;stats=compute(data);hooks.onSelect?.(store.id);}
-    if(/просроч|задач|срок|сделать|готово|поручен/.test(q)){
-      taskMode=/просроч|срок/.test(q)?'late':/готово|заверш|выполненн/.test(q)?'done':'open';
+    if(/просроч|простроч|задач|срок|термін|сделать|зробити|готово|поручен|доруч/.test(q)){
+      taskMode=/просроч|простроч|срок|термін/.test(q)?'late':/готово|заверш|выполненн|виконан/.test(q)?'done':'open';
       move('tasks');return;
     }
-    if(/лидер|лучш|отста|рейтинг|худш|слаб|сравн|топ|первы|аутсайд/.test(q)){
-      reverse=/лидер|лучш|топ|первы/.test(q); move('rating');return;
+    if(/лидер|лідер|лучш|кращ|отста|відста|рейтинг|худш|гірш|слаб|сравн|порівн|топ|первы|перш|аутсайд/.test(q)){
+      reverse=/лидер|лідер|лучш|кращ|топ|первы|перш/.test(q); move('rating');return;
     }
-    if(/в день|темп|ежедневно|за день|каждый день/.test(q)){move('pace');return;}
-    if(store||/план|продаж|факт|выруч|остал|сводк|оборот|цели/.test(q)){move('plan');return;}
+    if(/в день|на день|темп|ежедневно|щодня|за день|каждый день|кожен день/.test(q)){move('pace');return;}
+    if(store||/план|продаж|факт|выруч|виручк|остал|залиш|сводк|зведен|оборот|цели|ціл/.test(q)){move('plan');return;}
     if(/магазин/.test(q)){reverse=false;move('rating');return;}
-    hint('Могу показать план, темп продаж, рейтинг и задачи. Попробуй «Кто отстаёт?»',5200);
+    hint('Можу показати план, темп продажів, рейтинг і задачі. Спробуй «Хто відстає?»',5200);
   }
   function update(payload){
     let changed=false;
